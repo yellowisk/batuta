@@ -19,7 +19,7 @@ public class Main extends Application {
                 Objects.requireNonNull(getClass().getResource("/br/unicamp/ic/mc322/view/start_view.fxml"))
         );
 
-        Scene scene = new Scene(root, 600, 560);
+        Scene scene = new Scene(root);
         primaryStage.setTitle("Batuta");
         primaryStage.setScene(scene);
         primaryStage.setResizable(false);

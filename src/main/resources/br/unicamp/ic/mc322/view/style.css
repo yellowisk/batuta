@@ -167,9 +167,13 @@
 .btn-link {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
+    -fx-border-width: 0;
     -fx-text-fill: -color-neutral-dark;
     -fx-underline: true;
-    -fx-padding: 4px 8px;
+    -fx-padding: 4px 8px 4px 0px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-background-insets: 0;
+    -fx-effect: none;
 }
 
 /* Botão ícone/fechar ('x') */
