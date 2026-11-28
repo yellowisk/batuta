@@ -19,7 +19,7 @@
 
 <SplitPane fx:id="splitPaneMain" dividerPositions="0.3494318181818182" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="720.0" prefWidth="1080.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.unicamp.ic.mc322.view.MainController">
   <items>
-      <StackPane fx:id="paneLeft" prefHeight="150.0" prefWidth="200.0">
+      <StackPane fx:id="paneLeft" minWidth="260.0" prefHeight="150.0" prefWidth="200.0">
          <children>
             <VBox alignment="TOP_CENTER" prefHeight="718.0" prefWidth="462.0" spacing="20.0" style="-fx-opaque-insets: 10px 10px 10px 10px;" styleClass="surface-panel">
                <opaqueInsets>
@@ -84,7 +84,7 @@
             </VBox>
          </children>
       </StackPane>
-      <StackPane fx:id="paneCenter" prefHeight="150.0" prefWidth="200.0">
+      <StackPane fx:id="paneCenter" minWidth="340.0" prefHeight="150.0" prefWidth="200.0">
          <children>
             <VBox fx:id="boxWelcome" alignment="CENTER" prefHeight="200.0" prefWidth="685.0" spacing="20.0">
                <children>
