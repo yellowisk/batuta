@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="690.0" prefWidth="680.0" spacing="16.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.unicamp.ic.mc322.view.ListController">
+   <padding>
+      <Insets left="20.0" right="20.0" />
+   </padding>
+   <children>
+      <HBox alignment="CENTER">
+         <children>
+            <Label alignment="CENTER" maxWidth="1.7976931348623157E308" prefHeight="20.0" prefWidth="605.0" styleClass="font-body-light" text="Lista" HBox.hgrow="ALWAYS" />
+            <Button fx:id="btnCloseList" minWidth="21.0" mnemonicParsing="false" onAction="#onBtnCloseListClick" prefHeight="24.0" prefWidth="21.0" styleClass="btn-icon" text="x" />
+         </children>
+      </HBox>
+      <HBox alignment="CENTER_LEFT" spacing="14.0">
+         <children>
+            <CheckBox fx:id="chkListCompleted" mnemonicParsing="false" onAction="#onChkListCompletedAction" />
+            <TextField fx:id="txtListTitle" onAction="#onTxtListTitleUpdate" promptText="Nome da lista" HBox.hgrow="ALWAYS">
+               <styleClass>
+                  <String fx:value="input-underline" />
+                  <String fx:value="font-display-title" />
+               </styleClass>
+            </TextField>
+         </children>
+      </HBox>
+      <TextArea fx:id="txtListDescription" prefHeight="90.0" promptText="Descrição da lista..." styleClass="input-forms-surface" wrapText="true" />
+      <HBox alignment="CENTER_RIGHT" spacing="10.0">
+         <children>
+            <Label fx:id="lblTotalCost" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="20.0" prefWidth="178.0" styleClass="font-body-bold" text="Total: R$ 0,00" visible="false" />
+            <Region prefHeight="34.0" prefWidth="249.0" HBox.hgrow="ALWAYS" />
+            <Button fx:id="btnClearList" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onBtnClearListClick" style="-fx-alignment: CENTER; -fx-text-fill: -color-danger;" styleClass="btn-link" text="Limpar" textFill="#e63946" />
+            <Button fx:id="btnSort" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onBtnSortClick" prefHeight="34.0" prefWidth="117.0" styleClass="btn-secondary" text="Ordenar" />
+            <Button fx:id="btnNewTask" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onBtnNewTaskClick" prefHeight="34.0" prefWidth="159.0" styleClass="btn-primary" text="+ Nova tarefa" />
+         </children>
+      </HBox>
+      <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+         <content>
+            <VBox fx:id="boxItems" spacing="10.0" />
+         </content>
+      </ScrollPane>
+   </children>
+</VBox>

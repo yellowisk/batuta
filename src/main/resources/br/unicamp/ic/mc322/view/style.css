@@ -157,6 +157,8 @@
     -fx-border-color: -color-neutral-dark;
     -fx-border-width: 2px;
     -fx-text-fill: -color-neutral-dark;
+    -fx-background-insets: 0;
+    -fx-effect: none;
 }
 .btn-outline:hover {
     -fx-background-color: -color-neutral-light;
@@ -167,9 +169,13 @@
 .btn-link {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
+    -fx-border-width: 0;
     -fx-text-fill: -color-neutral-dark;
     -fx-underline: true;
-    -fx-padding: 4px 8px;
+    -fx-padding: 4px 8px 4px 0px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-background-insets: 0;
+    -fx-effect: none;
 }
 
 /* Botão ícone/fechar ('x') */
@@ -179,9 +185,54 @@
     -fx-font-weight: bold;
     -fx-font-size: 14px;
     -fx-padding: 2px 6px;
+    -fx-background-insets: 0;
+    -fx-effect: none;
 }
 .btn-icon:hover {
     -fx-text-fill: -color-primary;
+}
+
+/* ==========================================================================
+   ACCORDION E TITLED-PANE
+   ========================================================================== */
+
+.accordion {
+    -fx-background-color: transparent;
+}
+
+.titled-pane {
+    -fx-text-fill: -color-ink;
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 6px 0;
+}
+
+.titled-pane > .title {
+    -fx-background-color: -color-neutral-light;
+    -fx-background-radius: 8px;
+    -fx-border-color: transparent;
+    -fx-padding: 8px 12px;
+    -fx-font-family: "Nunito";
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+.titled-pane > .title:hover {
+    -fx-background-color: -color-neutral-mid;
+}
+
+/* Seta de expandir/recolher */
+.titled-pane > .title > .arrow-button .arrow {
+    -fx-background-color: -color-ink;
+}
+
+/* Área interna onde ficam as listas */
+.titled-pane > .content {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent transparent -color-neutral-dark;
+    -fx-border-width: 0 0 0 2px;
+    -fx-border-insets: 4px 0 4px 16px;
+    -fx-padding: 0 0 0 26px;
 }
 
 /* ==========================================================================
@@ -261,7 +312,7 @@
     -fx-background-radius: 4px;
 }
 
-/* Checkbox */
+/* CHECKBOX */
 .check-box .box {
     -fx-background-color: -color-neutral-mid;
     -fx-background-radius: 6px;
@@ -274,6 +325,34 @@
 }
 .check-box:selected .mark {
     -fx-background-color: -color-navy;
+}
+
+.star-checkbox {
+    -fx-cursor: hand;
+    -fx-padding: 0;
+}
+
+.star-checkbox > .box {
+    -fx-background-color: transparent;
+    -fx-border-color: -color-neutral-dark;
+    -fx-border-width: 1.5px;
+    -fx-shape: "M 12 2 L 15.09 8.26 L 22 9.27 L 17 14.14 L 18.18 21.02 L 12 17.77 L 5.82 21.02 L 7 14.14 L 2 9.27 L 8.91 8.26 Z";
+    -fx-pref-width: 22px;
+    -fx-pref-height: 22px;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+}
+
+.star-checkbox:hover > .box {
+    -fx-border-color: -color-primary;
+}
+
+.star-checkbox:selected > .box {
+    -fx-background-color: -color-primary;
+}
+
+.star-checkbox:selected > .box > .mark {
+    -fx-background-color: transparent;
 }
 
 /* ==========================================================================
@@ -355,4 +434,39 @@
 .separator .line {
     -fx-border-color: -color-neutral-dark;
     -fx-border-width: 1px 0 0 0;
+}
+
+/* ==========================================================================
+   SPLITPANE
+   ========================================================================== */
+
+.split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 12px;
+}
+
+/* Cria um espaço invisível de 12px (6px + 6px) entre os painéis */
+.split-pane > .split-pane-divider {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0 6px 0 6px;
+}
+
+.split-pane > .split-pane-divider > .horizontal-grabber,
+.split-pane > .split-pane-divider > .vertical-grabber {
+    -fx-background-color: transparent;
+}
+
+/* ==========================================================================
+   SCROLLPANE
+   ========================================================================== */
+
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
 }

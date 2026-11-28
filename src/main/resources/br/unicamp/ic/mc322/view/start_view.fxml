@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.geometry.Point3D?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
@@ -10,59 +9,51 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<VBox alignment="CENTER" maxWidth="520.0" prefHeight="481.0" prefWidth="427.0" spacing="10.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.unicamp.ic.mc322.view.StartController">
+<VBox alignment="TOP_CENTER" maxHeight="540.0" maxWidth="520.0" prefHeight="540.0" prefWidth="520.0" spacing="30.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.unicamp.ic.mc322.view.StartController">
 
-   <!-- Logo circular + Título BATUTA -->
-   <VBox alignment="CENTER" prefWidth="633.0" spacing="10.0">
+   <padding>
+      <Insets bottom="30.0" left="50.0" right="50.0" top="50.0" />
+   </padding>
+
+   <!-- BLOCO FIXO DO TOPO: Logo circular + Título BATUTA -->
+   <VBox alignment="CENTER" spacing="10.0">
       <ImageView fitHeight="108.0" fitWidth="108.0" pickOnBounds="true" preserveRatio="true">
-         <image>
-            <Image url="@images/logo_batuta.png" />
-         </image>
+         <Image url="@images/logo_batuta.png" />
       </ImageView>
-
-      <Label styleClass="font-display-title" text="BATUTA">
-         <font>
-            <Font size="25.0" />
-         </font></Label>
-      <rotationAxis>
-         <Point3D />
-      </rotationAxis>
-      <VBox.margin>
-         <Insets />
-      </VBox.margin>
+      <Label styleClass="font-display-title" text="BATUTA" />
+   </VBox>
+   <VBox prefHeight="165.0" prefWidth="420.0" spacing="15.0">
+      <children>
+      
+         <!-- Opção 1: Criar uma nova casa -->
+         <HBox alignment="CENTER_LEFT">
+            <VBox.margin>
+               <Insets top="14.0" />
+            </VBox.margin>
+            <VBox HBox.hgrow="ALWAYS">
+               <Label styleClass="font-body-bold" text="Criar uma nova casa" />
+               <Label prefWidth="250.0" styleClass="font-body-light" text="Cria uma nova casa sem nenhuma lista configurada" wrapText="true" />
+            </VBox>
+            <Button fx:id="btnCreateNewHouse" minWidth="120.0" mnemonicParsing="false" onAction="#onBtnCreateNewHouse" prefHeight="34.0" prefWidth="100.0" styleClass="btn-primary, btn-elevated" text="Criar" />
+         </HBox>
+      
+         <Separator prefWidth="200.0" />
+      
+         <!-- Opção 2: Carregar casa de um save -->
+         <HBox alignment="CENTER_LEFT" spacing="20.0">
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+               <Label styleClass="font-body-bold" text="Carregar casa de um save" />
+               <Label styleClass="font-body-light" text="Carrega uma casa a partir de um arquivo" wrapText="true" />
+            </VBox>
+            <Button fx:id="btnLoadHouseFromFile" minWidth="120.0" mnemonicParsing="false" onAction="#onBtnLoadHouseFromFile" prefHeight="34.0" prefWidth="100.0" styleClass="btn-secondary, btn-elevated" text="Carregar" />
+         </HBox>
+      </children>
    </VBox>
 
-   <!-- Opção 1: Criar uma nova casa -->
-   <HBox alignment="CENTER_LEFT" spacing="20.0">
-      <VBox.margin>
-         <Insets top="10.0" />
-      </VBox.margin>
-      <VBox prefHeight="64.0" prefWidth="250.0" spacing="4.0" HBox.hgrow="ALWAYS">
-         <Label styleClass="font-body-bold" text="Criar uma nova casa" />
-         <Label styleClass="font-body-light" text="Cria uma nova casa sem nenhuma lista configurada" wrapText="true" />
-      </VBox>
-      <Button fx:id="btnCriarNovaCasa" minWidth="120.0" mnemonicParsing="false" onAction="#onBtnCreateNewHouse" prefHeight="34.0" prefWidth="100.0" styleClass="btn-primary, btn-elevated" text="Criar" />
-   </HBox>
-
-   <Separator prefWidth="200.0" />
-
-   <!-- Opção 2: Carregar casa de um save -->
-   <HBox alignment="CENTER_LEFT" spacing="20.0">
-      <VBox prefHeight="64.0" prefWidth="250.0" spacing="4.0" HBox.hgrow="ALWAYS">
-         <Label styleClass="font-body-bold" text="Carregar casa de um save" />
-         <Label prefWidth="214.0" styleClass="font-body-light" text="Carrega uma casa a partir de um arquivo" wrapText="true" />
-      </VBox>
-      <Button fx:id="btnCarregarSave" minWidth="120.0" mnemonicParsing="false" onAction="#onBtnLoadHouseFromFile" prefHeight="34.0" prefWidth="100.0" styleClass="btn-secondary, btn-elevated" text="Carregar" />
-   </HBox>
-
-   <Region prefHeight="12.0" />
+   <Region prefHeight="19.0" prefWidth="420.0" VBox.vgrow="ALWAYS" />
 
    <!-- Botão Sair -->
-   <Button fx:id="btnSair" mnemonicParsing="false" onAction="#onBtnSairClick" styleClass="btn-link" text="Sair" />
-   <padding>
-      <Insets left="30.0" right="30.0" />
-   </padding>
+   <Button fx:id="btnExit" alignment="CENTER" mnemonicParsing="false" onAction="#onBtnExitClick" prefHeight="26.0" prefWidth="54.0" style="-fx-alignment: CENTER; -fx-padding: 4px 8px 4px 8px;" styleClass="btn-link" text="Sair" />
 
 </VBox>
