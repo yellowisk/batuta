@@ -189,6 +189,49 @@
 }
 
 /* ==========================================================================
+   ACCORDION E TITLED-PANE
+   ========================================================================== */
+
+.accordion {
+    -fx-background-color: transparent;
+}
+
+.titled-pane {
+    -fx-text-fill: -color-ink;
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 6px 0;
+}
+
+.titled-pane > .title {
+    -fx-background-color: -color-neutral-light;
+    -fx-background-radius: 8px;
+    -fx-border-color: transparent;
+    -fx-padding: 8px 12px;
+    -fx-font-family: "Nunito";
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+.titled-pane > .title:hover {
+    -fx-background-color: -color-neutral-mid;
+}
+
+/* Seta de expandir/recolher */
+.titled-pane > .title > .arrow-button .arrow {
+    -fx-background-color: -color-ink;
+}
+
+/* Área interna onde ficam as listas */
+.titled-pane > .content {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent transparent -color-neutral-dark;
+    -fx-border-width: 0 0 0 2px;
+    -fx-border-insets: 4px 0 4px 16px;
+    -fx-padding: 0 0 0 26px;
+}
+
+/* ==========================================================================
    FORMULÁRIO
    ========================================================================== */
 
@@ -359,4 +402,39 @@
 .separator .line {
     -fx-border-color: -color-neutral-dark;
     -fx-border-width: 1px 0 0 0;
+}
+
+/* ==========================================================================
+   SPLITPANE
+   ========================================================================== */
+
+.split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 12px;
+}
+
+/* Cria um espaço invisível de 12px (6px + 6px) entre os painéis */
+.split-pane > .split-pane-divider {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0 6px 0 6px;
+}
+
+.split-pane > .split-pane-divider > .horizontal-grabber,
+.split-pane > .split-pane-divider > .vertical-grabber {
+    -fx-background-color: transparent;
+}
+
+/* ==========================================================================
+   SCROLLPANE
+   ========================================================================== */
+
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
 }
