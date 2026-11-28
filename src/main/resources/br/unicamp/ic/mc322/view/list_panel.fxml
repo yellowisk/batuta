@@ -14,7 +14,7 @@
 
 <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="690.0" prefWidth="680.0" spacing="16.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.unicamp.ic.mc322.view.ListController">
    <padding>
-      <Insets bottom="16.0" left="20.0" right="20.0" top="12.0" />
+      <Insets left="20.0" right="20.0" />
    </padding>
    <children>
       <HBox alignment="CENTER">
@@ -29,7 +29,7 @@
             <TextField fx:id="txtListTitle" onAction="#onTxtListTitleUpdate" promptText="Nome da lista" HBox.hgrow="ALWAYS">
                <styleClass>
                   <String fx:value="input-underline" />
-                  <String fx:value="font-heading-1" />
+                  <String fx:value="font-display-title" />
                </styleClass>
             </TextField>
          </children>

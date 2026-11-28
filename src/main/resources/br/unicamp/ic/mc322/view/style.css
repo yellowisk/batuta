@@ -157,6 +157,8 @@
     -fx-border-color: -color-neutral-dark;
     -fx-border-width: 2px;
     -fx-text-fill: -color-neutral-dark;
+    -fx-background-insets: 0;
+    -fx-effect: none;
 }
 .btn-outline:hover {
     -fx-background-color: -color-neutral-light;
