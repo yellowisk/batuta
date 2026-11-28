@@ -183,6 +183,8 @@
     -fx-font-weight: bold;
     -fx-font-size: 14px;
     -fx-padding: 2px 6px;
+    -fx-background-insets: 0;
+    -fx-effect: none;
 }
 .btn-icon:hover {
     -fx-text-fill: -color-primary;
@@ -308,7 +310,7 @@
     -fx-background-radius: 4px;
 }
 
-/* Checkbox */
+/* CHECKBOX */
 .check-box .box {
     -fx-background-color: -color-neutral-mid;
     -fx-background-radius: 6px;
@@ -321,6 +323,34 @@
 }
 .check-box:selected .mark {
     -fx-background-color: -color-navy;
+}
+
+.star-checkbox {
+    -fx-cursor: hand;
+    -fx-padding: 0;
+}
+
+.star-checkbox > .box {
+    -fx-background-color: transparent;
+    -fx-border-color: -color-neutral-dark;
+    -fx-border-width: 1.5px;
+    -fx-shape: "M 12 2 L 15.09 8.26 L 22 9.27 L 17 14.14 L 18.18 21.02 L 12 17.77 L 5.82 21.02 L 7 14.14 L 2 9.27 L 8.91 8.26 Z";
+    -fx-pref-width: 22px;
+    -fx-pref-height: 22px;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+}
+
+.star-checkbox:hover > .box {
+    -fx-border-color: -color-primary;
+}
+
+.star-checkbox:selected > .box {
+    -fx-background-color: -color-primary;
+}
+
+.star-checkbox:selected > .box > .mark {
+    -fx-background-color: transparent;
 }
 
 /* ==========================================================================
