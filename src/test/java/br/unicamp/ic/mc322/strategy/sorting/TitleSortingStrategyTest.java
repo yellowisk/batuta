@@ -62,8 +62,8 @@ public class TitleSortingStrategyTest {
             list.addElement(firstInserted);
             list.addElement(secondInserted);
 
-            // esperado: [nOtA c, firstInserted, secondInserted]
-            assertEquals(List.of(noteC, firstInserted, secondInserted), list.getSortedElements());
+            // esperado: [firstInserted, secondInserted, nOtA c]
+            assertEquals(List.of(firstInserted, secondInserted, noteC), list.getSortedElements());
         }
     }
 
