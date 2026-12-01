@@ -11,6 +11,7 @@ import br.unicamp.ic.mc322.persistence.HousePersistence;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -20,6 +21,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.text.Font;
 import javafx.stage.Modality;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 public class MainWindow extends Application {
@@ -42,7 +44,6 @@ public class MainWindow extends Application {
         loadFonts();
 
         stage.setTitle("Batuta");
-        stage.setResizable(false);
         stage.setOnCloseRequest(e -> {
             if (house != null && !saveOrConfirmLeaving()) {
                 e.consume();
@@ -53,11 +54,11 @@ public class MainWindow extends Application {
     }
 
     public void showStart() {
-        show("start_view.fxml");
+        show("start_view.fxml", false);
     }
 
     public void showCreateHouse() {
-        show("create_house_view.fxml");
+        show("create_house_view.fxml", false);
     }
 
     public void createHouse(House h) {
@@ -96,7 +97,7 @@ public class MainWindow extends Application {
 
     private void openHouse(House h) {
         house = h;
-        MainController controller = show("main_view.fxml");
+        MainController controller = show("main_view.fxml", true);
         controller.setHouse(h);
     }
 
@@ -128,10 +129,21 @@ public class MainWindow extends Application {
         return alert.showAndWait();
     }
 
-    private <C extends Controller> C show(String fxml) {
+    private <C extends Controller> C show(String fxml, boolean resizable) {
         C controller = load(fxml);
-        stage.setScene(new Scene(controller.getRoot()));
+        Parent root = controller.getRoot();
+        stage.setScene(new Scene(root));
+        // As telas iniciais têm tamanho fixo; volta ao normal se a principal estava maximizada
+        if (!resizable)
+            stage.setMaximized(false);
+        stage.setResizable(resizable);
         stage.sizeToScene();
+
+        Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+        stage.setMinWidth(resizable ? Math.min(root.minWidth(-1), screen.getWidth()) : 0);
+        stage.setMinHeight(resizable ? Math.min(root.minHeight(-1), screen.getHeight()) : 0);
+        stage.setWidth(Math.min(stage.getWidth(), screen.getWidth()));
+        stage.setHeight(Math.min(stage.getHeight(), screen.getHeight()));
         stage.centerOnScreen();
         return controller;
     }
