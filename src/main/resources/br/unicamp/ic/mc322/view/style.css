@@ -409,6 +409,16 @@
     -fx-background-radius: 6px;
 }
 
+/* Lista selecionada: título e quantidade em branco */
+.nav-item-active .label {
+    -fx-text-fill: -color-white;
+}
+
+/* Lista concluída */
+.nav-item-completed .label {
+    -fx-text-fill: -color-neutral-dark;
+}
+
 /* Card com borda (itens clicáveis em lista) */
 .card-outlined {
     -fx-background-color: -color-white;

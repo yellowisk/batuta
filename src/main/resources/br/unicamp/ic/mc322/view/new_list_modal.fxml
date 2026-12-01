@@ -26,6 +26,7 @@
                         <String fx:value="font-heading-2" />
                     </styleClass>
                 </TextField>
+                <Label fx:id="lblMessage" managed="false" styleClass="font-text-danger" visible="false" wrapText="true" />
             </children>
         </VBox>
         <VBox spacing="8.0">

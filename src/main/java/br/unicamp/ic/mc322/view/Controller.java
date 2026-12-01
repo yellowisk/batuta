@@ -1,16 +1,27 @@
 package br.unicamp.ic.mc322.view;
 
+import javafx.scene.Parent;
 import javafx.scene.control.Label;
 
 public abstract class Controller {
     protected MainWindow window;
+    private Parent root;
 
-    void setWindow(MainWindow window) {
+    void init(MainWindow window, Parent root) {
         this.window = window;
+        this.root = root;
         setup();
     }
 
     protected void setup() {
+    }
+
+    Parent getRoot() {
+        return root;
+    }
+
+    protected void close() {
+        root.getScene().getWindow().hide();
     }
 
     protected void showMessage(Label label, String text) {

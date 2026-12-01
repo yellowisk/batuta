@@ -16,7 +16,10 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.text.Font;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class MainWindow extends Application {
@@ -66,6 +69,10 @@ public class MainWindow extends Application {
         openHouse(persistence.load());
     }
 
+    public void saveHouse() {
+        persistence.save(house);
+    }
+
     public void leaveHouse() {
         if (saveOrConfirmLeaving()) {
             house = null;
@@ -95,21 +102,42 @@ public class MainWindow extends Application {
 
     private boolean saveOrConfirmLeaving() {
         try {
-            persistence.save(house);
+            saveHouse();
             return true;
         } catch (SaveWriteException e) {
-            ButtonType leave = new ButtonType("Sair sem salvar", ButtonBar.ButtonData.OK_DONE);
-            ButtonType stay = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
-            Alert alert = new Alert(Alert.AlertType.WARNING, e.getMessage(), leave, stay);
-            alert.initOwner(stage);
-            alert.setTitle("Batuta");
-            alert.setHeaderText("Não foi possível salvar a casa");
-            Optional<ButtonType> answer = alert.showAndWait();
-            return answer.isPresent() && answer.get() == leave;
+            return confirm("Não foi possível salvar a casa", e.getMessage(), "Sair sem salvar", "Cancelar");
         }
     }
 
+    public boolean confirm(String header, String text, String confirmLabel, String cancelLabel) {
+        ButtonType yes = new ButtonType(confirmLabel, ButtonBar.ButtonData.OK_DONE);
+        ButtonType no = new ButtonType(cancelLabel, ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert alert = new Alert(Alert.AlertType.WARNING, text, yes, no);
+        Optional<ButtonType> answer = showAlert(alert, header);
+        return answer.isPresent() && answer.get() == yes;
+    }
+
+    public void showError(String header, String text) {
+        showAlert(new Alert(Alert.AlertType.ERROR, text), header);
+    }
+
+    private Optional<ButtonType> showAlert(Alert alert, String header) {
+        alert.initOwner(stage);
+        alert.setTitle("Batuta");
+        alert.setHeaderText(header);
+        return alert.showAndWait();
+    }
+
     private <C extends Controller> C show(String fxml) {
+        C controller = load(fxml);
+        stage.setScene(new Scene(controller.getRoot()));
+        stage.sizeToScene();
+        stage.centerOnScreen();
+        return controller;
+    }
+
+    // Carrega a tela sem exibir... painéis dentro de outra tela também passam por aqui
+    public <C extends Controller> C load(String fxml) {
         FXMLLoader loader = new FXMLLoader(MainWindow.class.getResource(VIEW_PATH + fxml));
         Parent root;
         try {
@@ -118,12 +146,20 @@ public class MainWindow extends Application {
             throw new UncheckedIOException("Não foi possível abrir a tela " + fxml, e);
         }
         C controller = loader.getController();
-        controller.setWindow(this);
-
-        stage.setScene(new Scene(root));
-        stage.sizeToScene();
-        stage.centerOnScreen();
+        controller.init(this, root);
         return controller;
+    }
+
+    void showModal(Controller controller, String title) {
+        Stage modal = new Stage();
+        modal.initOwner(stage);
+        modal.initModality(Modality.WINDOW_MODAL);
+        modal.setTitle(title);
+        modal.setResizable(false);
+        Scene scene = new Scene(controller.getRoot());
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.ESCAPE), modal::hide);
+        modal.setScene(scene);
+        modal.showAndWait();
     }
 
     private void loadFonts() {

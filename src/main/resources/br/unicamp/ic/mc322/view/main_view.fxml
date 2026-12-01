@@ -38,6 +38,7 @@
                         <String fx:value="font-heading-2" />
                      </styleClass>
                   </TextField>
+                  <Label fx:id="lblHouseMessage" managed="false" styleClass="font-text-danger" visible="false" wrapText="true" />
                   <Separator prefWidth="200.0" />
                   <HBox alignment="CENTER" minHeight="30.0" prefHeight="52.0" prefWidth="318.0" spacing="10.0">
                      <children>
@@ -48,24 +49,24 @@
                   </HBox>
                   <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
                      <content>
-                         <Accordion>
+                         <Accordion fx:id="accLists">
                              <panes>
-                                 <TitledPane animated="false" text="Tarefas recorrentes">
+                                 <TitledPane fx:id="paneRecurringLists" animated="false" text="Tarefas recorrentes">
                                      <content>
                                          <VBox fx:id="boxRecurringLists" spacing="4.0" />
                                      </content>
                                  </TitledPane>
-                                 <TitledPane animated="false" text="Tarefas">
+                                 <TitledPane fx:id="paneTaskLists" animated="false" text="Tarefas">
                                      <content>
                                          <VBox fx:id="boxTaskLists" spacing="4.0" />
                                      </content>
                                  </TitledPane>
-                                 <TitledPane animated="false" text="Lista de compras">
+                                 <TitledPane fx:id="paneBuyingLists" animated="false" text="Lista de compras">
                                      <content>
                                          <VBox fx:id="boxBuyingLists" spacing="4.0" />
                                      </content>
                                  </TitledPane>
-                                 <TitledPane animated="false" text="Notas e Lembretes">
+                                 <TitledPane fx:id="paneNoteLists" animated="false" text="Notas e Lembretes">
                                      <content>
                                          <VBox fx:id="boxNoteLists" spacing="4.0" />
                                      </content>
@@ -74,12 +75,18 @@
                          </Accordion>
                      </content>
                   </ScrollPane>
-                  <HBox prefHeight="41.0" prefWidth="448.0">
+                  <VBox spacing="4.0">
                      <children>
-                        <Button fx:id="btnSwitchHouses" minHeight="28.0" minWidth="100.0" mnemonicParsing="false" onAction="#onBtnSwitchHousesClick" prefHeight="28.0" prefWidth="100.0" styleClass="btn-link" text="← Trocar casa" />
-                        <Region prefHeight="200.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                           <children>
+                              <Button fx:id="btnSwitchHouses" minHeight="28.0" minWidth="100.0" mnemonicParsing="false" onAction="#onBtnSwitchHousesClick" prefHeight="28.0" prefWidth="100.0" styleClass="btn-link" text="← Trocar casa" />
+                              <Region HBox.hgrow="ALWAYS" />
+                              <Button fx:id="btnSave" minWidth="-Infinity" mnemonicParsing="false" onAction="#onBtnSaveClick" styleClass="btn-secondary" text="Salvar" />
+                           </children>
+                        </HBox>
+                        <Label fx:id="lblLastSave" alignment="CENTER_RIGHT" maxWidth="1.7976931348623157E308" styleClass="font-caption" />
                      </children>
-                  </HBox>
+                  </VBox>
                </children>
             </VBox>
          </children>
