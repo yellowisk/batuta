@@ -37,7 +37,7 @@
       </HBox>
       <Label fx:id="lblMessage" managed="false" styleClass="font-text-danger" visible="false" wrapText="true" />
       <TextArea fx:id="txtListDescription" prefHeight="90.0" promptText="Descrição da lista..." styleClass="input-forms-surface" wrapText="true" />
-      <HBox alignment="CENTER_RIGHT" spacing="10.0">
+      <HBox fx:id="boxActions" alignment="CENTER_RIGHT" spacing="10.0">
          <children>
             <Label fx:id="lblTotalCost" managed="false" minWidth="-Infinity" styleClass="font-body-bold" text="Total: R$ 0,00" visible="false" />
             <Region prefHeight="34.0" prefWidth="89.0" HBox.hgrow="ALWAYS" />
