@@ -12,6 +12,11 @@ public class RecurringTask extends Task {
         setCurrRecurringStrategy(currRecurringStrategy);
     }
 
+    public void advanceToNextOccurrence() {
+        setDeadline(currRecurringStrategy.getNextOccurrence(getDeadline()));
+        setCompleted(false);
+    }
+
     public RecurringStrategy getCurrRecurringStrategy() {
         return currRecurringStrategy;
     }

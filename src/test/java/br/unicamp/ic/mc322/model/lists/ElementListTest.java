@@ -1,6 +1,7 @@
 package br.unicamp.ic.mc322.model.lists;
 
 import br.unicamp.ic.mc322.model.Note;
+import br.unicamp.ic.mc322.model.Task;
 import br.unicamp.ic.mc322.strategy.sorting.TitleSortingStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,6 +13,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("Testes ElementList")
@@ -96,6 +99,36 @@ public class ElementListTest {
 
             list.clearList();
             assertTrue(list.canBeDeleted());
+        }
+    }
+
+    @Nested
+    @DisplayName("Título e Descrição")
+    class TitleAndDescTests {
+
+        @Test
+        @DisplayName("Deve barrar título nulo ou vazio, na criação e na edição, mantendo o anterior")
+        void mustRejectBlankTitle() {
+            assertThrows(IllegalArgumentException.class, () -> new NoteList<Note>(null, "Desc"));
+            assertThrows(IllegalArgumentException.class, () -> new TodoList<Task>("   ", "Desc"));
+
+            assertThrows(IllegalArgumentException.class, () -> list.setTitle(""));
+            assertEquals("Titulo teste", list.getTitle());
+
+            list.setTitle("Novo título");
+            assertEquals("Novo título", list.getTitle());
+        }
+
+        @Test
+        @DisplayName("Descrição vazia deve virar nula, pois é opcional")
+        void mustTreatBlankDescAsNull() {
+            assertNull(new NoteList<Note>("Avisos", "  ").getDesc());
+
+            list.setDesc("");
+            assertNull(list.getDesc());
+
+            list.setDesc("Nova desc");
+            assertEquals("Nova desc", list.getDesc());
         }
     }
 

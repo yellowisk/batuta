@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -90,6 +91,41 @@ public class RecurringTaskTest {
             washDishes.setCurrRecurringStrategy(new IntervalRecurringStrategy(3));
             assertEquals(LocalDate.of(2026, 11, 22),
                     washDishes.getCurrRecurringStrategy().getNextOccurrence(washDishes.getDeadline()));
+        }
+    }
+
+    @Nested
+    @DisplayName("Avançar para a Próxima Ocorrência")
+    class AdvanceTests {
+
+        @Test
+        @DisplayName("Deve mover o prazo para a próxima ocorrência e reabrir a tarefa")
+        void shouldAdvanceDeadlineAndReopen() {
+            washDishes.setCompleted(true);
+
+            washDishes.advanceToNextOccurrence();
+
+            // semanal: 19/11 -> 26/11
+            assertEquals(LocalDate.of(2026, 11, 26), washDishes.getDeadline());
+            assertFalse(washDishes.isCompleted());
+        }
+
+        @Test
+        @DisplayName("Deve seguir a estratégia atual a cada avanço, mantendo o resto da tarefa")
+        void shouldFollowCurrentStrategyOnEachAdvance() {
+            Note reminder = new Note("Esponja", "Fica embaixo da pia");
+            washDishes.addNote(reminder);
+            washDishes.setStarred(true);
+
+            // mensal: 19/11 -> 19/12 -> 19/01
+            washDishes.setCurrRecurringStrategy(new MonthlyRecurringStrategy());
+            washDishes.advanceToNextOccurrence();
+            washDishes.advanceToNextOccurrence();
+            assertEquals(LocalDate.of(2027, 1, 19), washDishes.getDeadline());
+
+            assertEquals("Lavar louça", washDishes.getTitle());
+            assertSame(reminder, washDishes.getNote());
+            assertTrue(washDishes.isStarred());
         }
     }
 }

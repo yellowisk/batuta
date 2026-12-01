@@ -16,8 +16,8 @@ public abstract class ElementList<T extends Element> {
     listas podem usar a mesma estratégia em direções diferentes */
     private boolean descending = false;
     protected ElementList(String title, String desc) {
-        this.title = title;
-        this.desc = desc;
+        setTitle(title);
+        setDesc(desc);
     }
 
     /**
@@ -66,6 +66,8 @@ public abstract class ElementList<T extends Element> {
     }
 
     public void setTitle(String title) {
+        if (title == null || title.isBlank())
+            throw new IllegalArgumentException("O título da lista não pode ser nulo nem vazio.");
         this.title = title;
     }
 
@@ -74,7 +76,7 @@ public abstract class ElementList<T extends Element> {
     }
 
     public void setDesc(String desc) {
-        this.desc = desc;
+        this.desc = (desc == null || desc.isBlank()) ? null : desc;
     }
 
     public List<T> getElements() {
