@@ -1,6 +1,9 @@
 package br.unicamp.ic.mc322.view;
 
+import br.unicamp.ic.mc322.model.Element;
 import br.unicamp.ic.mc322.model.lists.ElementList;
+import br.unicamp.ic.mc322.model.lists.NoteList;
+import br.unicamp.ic.mc322.model.lists.ShoppingList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -22,6 +25,9 @@ public class ListController extends Controller {
     private Button btnCloseList;
 
     @FXML
+    private Button btnDeleteList;
+
+    @FXML
     private Button btnNewTask;
 
     @FXML
@@ -29,6 +35,9 @@ public class ListController extends Controller {
 
     @FXML
     private CheckBox chkListCompleted;
+
+    @FXML
+    private Label lblMessage;
 
     @FXML
     private Label lblTotalCost;
@@ -46,10 +55,53 @@ public class ListController extends Controller {
         this.main = main;
     }
 
+    @FXML
+    private void initialize() {
+        txtListTitle.textProperty().addListener((obs, old, text) -> hideMessage(lblMessage));
+        txtListTitle.focusedProperty().addListener((obs, was, focused) -> {
+            if (!focused && list != null)
+                renameList();
+        });
+    }
+
     void setList(ElementList<?> list) {
         this.list = list;
         txtListTitle.setText(list.getTitle());
         txtListDescription.setText(list.getDesc());
+        txtListDescription.textProperty().addListener((obs, old, text) -> list.setDesc(text.strip()));
+
+        if (list instanceof NoteList<?>)
+            btnNewTask.setText("+ Nova nota");
+        else if (list instanceof ShoppingList)
+            btnNewTask.setText("+ Novo item");
+        refresh();
+    }
+
+    void refresh() {
+        boxItems.getChildren().clear();
+        for (Element e : list.getSortedElements()) {
+            TaskItemController item = window.load("task_item.fxml");
+            item.setElement(e);
+            boxItems.getChildren().add(item.getRoot());
+        }
+        if (boxItems.getChildren().isEmpty()) {
+            Label empty = new Label("Nenhum item ainda");
+            empty.getStyleClass().add("font-caption");
+            boxItems.getChildren().add(empty);
+        }
+        main.refresh();
+    }
+
+    @FXML
+    void onBtnDeleteListClick(ActionEvent event) {
+        int n = list.getElements().size();
+        if (!list.canBeDeleted() && !window.confirm("Excluir a lista \"" + list.getTitle() + "\"?",
+                (n == 1 ? "O item dela também será excluído." : "Os " + n + " itens dela também serão excluídos."),
+                "Excluir", "Cancelar"))
+            return;
+
+        window.getHouse().removeList(list);
+        main.closeList();
     }
 
     @FXML
@@ -79,7 +131,24 @@ public class ListController extends Controller {
 
     @FXML
     void onTxtListTitleUpdate(ActionEvent event) {
+        renameList();
+        boxItems.requestFocus();
+    }
 
+    private void renameList() {
+        String title = txtListTitle.getText().strip();
+        if (title.equals(list.getTitle())) {
+            txtListTitle.setText(title);
+            return;
+        }
+        try {
+            list.setTitle(title);
+            txtListTitle.setText(title);
+            main.refresh();
+        } catch (IllegalArgumentException e) {
+            txtListTitle.setText(list.getTitle());
+            showMessage(lblMessage, e.getMessage());
+        }
     }
 
 }

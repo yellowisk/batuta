@@ -139,12 +139,14 @@ public class MainController extends Controller {
         openList = list;
         accLists.setExpandedPane(paneOf(list));
         refresh();
+        paneCenter.requestFocus();
     }
 
     void closeList() {
         paneCenter.getChildren().setAll(boxWelcome);
         openList = null;
         refresh();
+        paneCenter.requestFocus();
     }
 
     @FXML

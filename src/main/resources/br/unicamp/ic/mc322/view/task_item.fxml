@@ -12,6 +12,7 @@
       <VBox fx:id="boxText" alignment="CENTER_LEFT" prefWidth="534.0" HBox.hgrow="ALWAYS">
          <children>
             <Label fx:id="lblTitle" styleClass="font-heading-3" text="Título da tarefa" wrapText="true" />
+            <Label fx:id="lblDetail" managed="false" styleClass="font-caption" visible="false" />
          </children>
       </VBox>
       <CheckBox fx:id="chkStarTask" minWidth="-Infinity" mnemonicParsing="false" onAction="#onChkStarTaskCheck" styleClass="star-checkbox" />
