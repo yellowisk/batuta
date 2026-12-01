@@ -82,6 +82,7 @@ public class ListController extends Controller {
         for (Element e : list.getSortedElements()) {
             TaskItemController item = window.load("task_item.fxml");
             item.setElement(e);
+            item.setOnOpen(() -> openTask(e));
             boxItems.getChildren().add(item.getRoot());
         }
         if (boxItems.getChildren().isEmpty()) {
@@ -116,7 +117,18 @@ public class ListController extends Controller {
 
     @FXML
     void onBtnNewTaskClick(ActionEvent event) {
+        openTask(null);
+    }
 
+    void openTask(Element e) {
+        TaskController panel = window.load("task_panel.fxml");
+        panel.setOwner(this);
+        panel.edit(e, list);
+        main.showTaskPanel(panel.getRoot());
+    }
+
+    void closeTask() {
+        main.closeTaskPanel();
     }
 
     @FXML

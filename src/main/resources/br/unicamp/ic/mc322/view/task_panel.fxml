@@ -8,18 +8,23 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="280.0" prefHeight="690.0" prefWidth="360.0" spacing="16.0" styleClass="surface-panel" stylesheets="@style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.unicamp.ic.mc322.view.TaskController">
+<VBox maxHeight="1.7976931348623157E308" maxWidth="-Infinity" minHeight="0.0" minWidth="280.0" prefHeight="690.0" prefWidth="360.0" spacing="16.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.unicamp.ic.mc322.view.TaskController">
+    <styleClass>
+        <String fx:value="surface-panel" />
+        <String fx:value="side-panel" />
+    </styleClass>
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="14.0" />
     </padding>
     <children>
         <HBox alignment="CENTER">
             <children>
-                <Label alignment="CENTER" maxWidth="1.7976931348623157E308" prefHeight="20.0" prefWidth="295.0" styleClass="font-body-light" text="Tarefa" HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblHeader" alignment="CENTER" maxWidth="1.7976931348623157E308" prefHeight="20.0" prefWidth="295.0" styleClass="font-body-light" text="Tarefa" HBox.hgrow="ALWAYS" />
                 <Button fx:id="btnCloseTask" minWidth="32.0" mnemonicParsing="false" onAction="#onBtnCloseTaskClick" prefHeight="22.0" prefWidth="32.0" style="-fx-alignment: CENTER_RIGHT;" styleClass="btn-icon" text="x" />
             </children>
         </HBox>
@@ -32,16 +37,17 @@
                         <String fx:value="font-heading-1" />
                     </styleClass>
                 </TextField>
+                <Label fx:id="lblMessage" managed="false" styleClass="font-text-danger" visible="false" wrapText="true" />
                 <TextArea fx:id="txtTaskDescription" prefHeight="95.0" promptText="Descrição da tarefa..." styleClass="input-forms-white" wrapText="true" />
             </children>
         </VBox>
-        <HBox alignment="CENTER_LEFT" spacing="8.0">
+        <HBox fx:id="boxCreationDate" alignment="CENTER_LEFT" spacing="8.0">
             <children>
                 <Label styleClass="font-body-bold" text="Criada em:" />
                 <Label fx:id="lblCreationDate" styleClass="font-body-regular" text="XX/XX/XX" />
             </children>
         </HBox>
-        <HBox alignment="CENTER_LEFT" spacing="8.0">
+        <HBox fx:id="boxDeadline" alignment="CENTER_LEFT" spacing="8.0">
             <children>
                 <Label styleClass="font-body-bold" text="Prazo:" />
                 <DatePicker fx:id="dpDeadline" prefWidth="150.0" />
@@ -53,16 +59,24 @@
                 <ComboBox fx:id="cbRecurrence" prefWidth="150.0" promptText="Selecione" />
             </children>
         </HBox>
-        <HBox fx:id="boxNextOccurrence" alignment="CENTER_LEFT" spacing="8.0">
+        <HBox fx:id="boxInterval" alignment="CENTER_LEFT" managed="false" spacing="8.0" visible="false">
             <children>
-                <Label styleClass="font-body-bold" text="Próxima recorrência:" />
-                <Label fx:id="lblNextOccurrence" styleClass="font-body-regular" text="XX/XX/XXXX" />
+                <Label styleClass="font-body-bold" text="A cada" />
+                <TextField fx:id="txtInterval" prefWidth="60.0" promptText="N" styleClass="input-forms-white" />
+                <Label styleClass="font-body-regular" text="dias" />
             </children>
         </HBox>
+        <VBox fx:id="boxNextOccurrence" spacing="4.0">
+            <children>
+                <Label styleClass="font-body-bold" text="Próximas datas:" />
+                <FlowPane fx:id="paneNextOccurrences" hgap="6.0" vgap="6.0" />
+            </children>
+        </VBox>
       <Region prefHeight="200.0" prefWidth="200.0" />
 
         <HBox alignment="CENTER" spacing="12.0">
             <children>
+                <Button fx:id="btnDelete" minWidth="-Infinity" mnemonicParsing="false" onAction="#onBtnDeleteClick" style="-fx-text-fill: -color-danger;" styleClass="btn-link" text="Excluir" />
                 <Button fx:id="btnCancel" maxWidth="1.7976931348623157E308" minWidth="0.0" mnemonicParsing="false" onAction="#onBtnCancelClick" prefHeight="36.0" prefWidth="0.0" styleClass="btn-outline" text="Cancelar" HBox.hgrow="ALWAYS" />
                 <Button fx:id="btnSave" maxWidth="1.7976931348623157E308" minWidth="0.0" mnemonicParsing="false" onAction="#onBtnSaveClick" prefHeight="36.0" prefWidth="0.0" text="Salvar" HBox.hgrow="ALWAYS">
                     <styleClass>

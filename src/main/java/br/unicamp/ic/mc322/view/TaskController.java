@@ -1,5 +1,23 @@
 package br.unicamp.ic.mc322.view;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+
+import br.unicamp.ic.mc322.model.BuyingTask;
+import br.unicamp.ic.mc322.model.Element;
+import br.unicamp.ic.mc322.model.Note;
+import br.unicamp.ic.mc322.model.RecurringTask;
+import br.unicamp.ic.mc322.model.Task;
+import br.unicamp.ic.mc322.model.lists.CleaningRoutineList;
+import br.unicamp.ic.mc322.model.lists.ElementList;
+import br.unicamp.ic.mc322.model.lists.NoteList;
+import br.unicamp.ic.mc322.model.lists.ShoppingList;
+import br.unicamp.ic.mc322.strategy.recurring.IntervalRecurringStrategy;
+import br.unicamp.ic.mc322.strategy.recurring.MonthlyRecurringStrategy;
+import br.unicamp.ic.mc322.strategy.recurring.RecurringStrategy;
+import br.unicamp.ic.mc322.strategy.recurring.WeeklyRecurringStrategy;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -8,12 +26,32 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.util.converter.LocalDateStringConverter;
 
-public class TaskController {
+public class TaskController extends Controller {
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter WEEKDAY_FORMAT =
+            DateTimeFormatter.ofPattern("EEE dd/MM/yyyy", Locale.forLanguageTag("pt-BR"));
+    private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm");
+    private static final String WEEKLY = "Semanal";
+    private static final String MONTHLY = "Mensal";
+    private static final String INTERVAL = "A cada N dias";
+    private static final int NEXT_OCCURRENCES = 5;
 
     @FXML
-    private HBox boxNextOccurrence;
+    private HBox boxCreationDate;
+
+    @FXML
+    private HBox boxDeadline;
+
+    @FXML
+    private HBox boxInterval;
+
+    @FXML
+    private VBox boxNextOccurrence;
 
     @FXML
     private HBox boxRecurrence;
@@ -25,10 +63,13 @@ public class TaskController {
     private Button btnCloseTask;
 
     @FXML
+    private Button btnDelete;
+
+    @FXML
     private Button btnSave;
 
     @FXML
-    private ComboBox<?> cbRecurrence;
+    private ComboBox<String> cbRecurrence;
 
     @FXML
     private DatePicker dpDeadline;
@@ -37,7 +78,16 @@ public class TaskController {
     private Label lblCreationDate;
 
     @FXML
-    private Label lblNextOccurrence;
+    private Label lblHeader;
+
+    @FXML
+    private Label lblMessage;
+
+    @FXML
+    private FlowPane paneNextOccurrences;
+
+    @FXML
+    private TextField txtInterval;
 
     @FXML
     private TextArea txtTaskDescription;
@@ -45,19 +95,193 @@ public class TaskController {
     @FXML
     private TextField txtTaskTitle;
 
+    private ListController owner;
+    private ElementList<?> list;
+    private Element element;
+
+    @FXML
+    private void initialize() {
+        dpDeadline.setEditable(false);
+
+        dpDeadline.setConverter(new LocalDateStringConverter(DATE_FORMAT, DATE_FORMAT));
+        cbRecurrence.getItems().setAll(WEEKLY, MONTHLY, INTERVAL);
+        cbRecurrence.setValue(WEEKLY);
+
+        txtTaskTitle.textProperty().addListener((obs, old, text) -> hideMessage(lblMessage));
+        txtInterval.textProperty().addListener((obs, old, text) -> {
+            hideMessage(lblMessage);
+            updateNextOccurrences();
+        });
+        dpDeadline.valueProperty().addListener((obs, old, date) -> updateNextOccurrences());
+        cbRecurrence.valueProperty().addListener((obs, old, type) -> {
+            setShown(boxInterval, INTERVAL.equals(type));
+            updateNextOccurrences();
+        });
+    }
+
+    void setOwner(ListController owner) {
+        this.owner = owner;
+    }
+
+    void edit(Element element, ElementList<?> list) {
+        this.element = element;
+        this.list = list;
+
+        boolean isTask = !(list instanceof NoteList<?>);
+        boolean isRecurring = list instanceof CleaningRoutineList;
+        lblHeader.setText(header());
+        txtTaskTitle.setPromptText(isTask ? "Título da tarefa" : "Título da nota");
+        txtTaskDescription.setPromptText(isTask ? "Descrição da tarefa..." : "Descrição da nota...");
+        setShown(boxDeadline, isTask);
+        setShown(boxRecurrence, isRecurring);
+        setShown(boxNextOccurrence, isRecurring);
+        setShown(boxCreationDate, element != null);
+        setShown(btnDelete, element != null);
+
+        if (element == null) {
+            dpDeadline.setValue(LocalDate.now());
+        } else {
+            txtTaskTitle.setText(element.getTitle());
+            txtTaskDescription.setText(element.getDesc() == null ? "" : element.getDesc());
+            lblCreationDate.setText(element.getCreationDate().format(DATE_TIME_FORMAT));
+            if (element instanceof Task task)
+                dpDeadline.setValue(task.getDeadline());
+            if (element instanceof RecurringTask task)
+                showStrategy(task.getCurrRecurringStrategy());
+        }
+        updateNextOccurrences();
+    }
+
     @FXML
     void onBtnCancelClick(ActionEvent event) {
-
+        owner.closeTask();
     }
 
     @FXML
     void onBtnCloseTaskClick(ActionEvent event) {
+        owner.closeTask();
+    }
 
+    @FXML
+    void onBtnDeleteClick(ActionEvent event) {
+        if (!window.confirm("Excluir \"" + element.getTitle() + "\"?", "Isso não pode ser desfeito.",
+                "Excluir", "Cancelar"))
+            return;
+
+        list.removeElement(list.getSortedElements().indexOf(element));
+        owner.refresh();
+        owner.closeTask();
     }
 
     @FXML
     void onBtnSaveClick(ActionEvent event) {
+        Element draft;
+        try {
+            draft = newElement(txtTaskTitle.getText().strip(), txtTaskDescription.getText().strip());
+        } catch (IllegalArgumentException e) {
+            showMessage(lblMessage, e.getMessage());
+            return;
+        }
 
+        if (element == null)
+            add(draft);
+        else
+            copy(draft, element);
+        owner.refresh();
+        owner.closeTask();
+    }
+
+    static void offerNextOccurrence(MainWindow window, RecurringTask task) {
+        LocalDate next = task.getCurrRecurringStrategy().getNextOccurrence(task.getDeadline());
+        if (window.confirm("Avançar para a próxima ocorrência?",
+                "\"" + task.getTitle() + "\" volta a ficar pendente, com prazo em " + next.format(DATE_FORMAT) + ".",
+                "Avançar", "Agora não"))
+            task.advanceToNextOccurrence();
+    }
+
+    private String header() {
+        if (list instanceof NoteList<?>)
+            return element == null ? "Nova nota" : "Nota";
+        if (list instanceof CleaningRoutineList)
+            return element == null ? "Nova tarefa recorrente" : "Tarefa recorrente";
+        if (list instanceof ShoppingList)
+            return element == null ? "Novo item de compra" : "Item de compra";
+        return element == null ? "Nova tarefa" : "Tarefa";
+    }
+
+    private Element newElement(String title, String desc) {
+        if (list instanceof NoteList<?>)
+            return new Note(title, desc);
+
+        LocalDate deadline = dpDeadline.getValue();
+        if (list instanceof CleaningRoutineList)
+            return new RecurringTask(title, desc, deadline, strategy());
+        // TODO (João, R016): trocar os valores fixos pelos campos de custo, quantidade e unidade
+        if (list instanceof ShoppingList)
+            return new BuyingTask(title, desc, deadline, 0, 1, "un");
+        return new Task(title, desc, deadline);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void add(Element draft) {
+        ((ElementList<Element>) list).addElement(draft);
+    }
+
+    private void copy(Element draft, Element target) {
+        target.setTitle(draft.getTitle());
+        target.setDesc(draft.getDesc());
+        if (target instanceof Task task && draft instanceof Task d)
+            task.setDeadline(d.getDeadline());
+        if (target instanceof RecurringTask task && draft instanceof RecurringTask d)
+            task.setCurrRecurringStrategy(d.getCurrRecurringStrategy());
+    }
+
+    private RecurringStrategy strategy() {
+        String type = cbRecurrence.getValue();
+        if (MONTHLY.equals(type))
+            return new MonthlyRecurringStrategy();
+        if (INTERVAL.equals(type)) {
+            int days;
+            try {
+                days = Integer.parseInt(txtInterval.getText().strip());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("O número de dias deve ser um número inteiro.");
+            }
+            return new IntervalRecurringStrategy(days);
+        }
+        return new WeeklyRecurringStrategy();
+    }
+
+    private void showStrategy(RecurringStrategy strategy) {
+        if (strategy instanceof MonthlyRecurringStrategy) {
+            cbRecurrence.setValue(MONTHLY);
+        } else if (strategy instanceof IntervalRecurringStrategy interval) {
+            cbRecurrence.setValue(INTERVAL);
+            txtInterval.setText(String.valueOf(interval.getIntervalDays()));
+        } else {
+            cbRecurrence.setValue(WEEKLY);
+        }
+    }
+
+    private void updateNextOccurrences() {
+        if (!(list instanceof CleaningRoutineList))
+            return;
+        paneNextOccurrences.getChildren().clear();
+
+        List<LocalDate> dates;
+        try {
+            dates = strategy().getNextOccurrences(dpDeadline.getValue(), NEXT_OCCURRENCES);
+        } catch (IllegalArgumentException e) {
+            Label hint = new Label("Preencha a recorrência para ver as datas");
+            hint.getStyleClass().add("font-caption");
+            paneNextOccurrences.getChildren().add(hint);
+            return;
+        }
+        for (LocalDate date : dates) {
+            Label chip = new Label(date.format(WEEKDAY_FORMAT));
+            chip.getStyleClass().add(paneNextOccurrences.getChildren().isEmpty() ? "date-chip-next" : "date-chip");
+            paneNextOccurrences.getChildren().add(chip);
+        }
     }
 
 }

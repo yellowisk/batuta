@@ -1,5 +1,6 @@
 package br.unicamp.ic.mc322.view;
 
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 
@@ -31,7 +32,11 @@ public abstract class Controller {
     }
 
     protected void hideMessage(Label label) {
-        label.setVisible(false);
-        label.setManaged(false);
+        setShown(label, false);
+    }
+
+    protected static void setShown(Node node, boolean shown) {
+        node.setVisible(shown);
+        node.setManaged(shown);
     }
 }

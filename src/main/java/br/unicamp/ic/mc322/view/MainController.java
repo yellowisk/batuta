@@ -10,6 +10,8 @@ import br.unicamp.ic.mc322.model.lists.ShoppingList;
 import br.unicamp.ic.mc322.model.lists.TodoList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.control.Accordion;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -90,6 +92,7 @@ public class MainController extends Controller {
 
     private House house;
     private ElementList<?> openList;
+    private Parent taskPanel;
 
     @FXML
     private void initialize() {
@@ -135,6 +138,7 @@ public class MainController extends Controller {
         controller.setMain(this);
         controller.setList(list);
         paneCenter.getChildren().setAll(controller.getRoot());
+        taskPanel = null;
 
         openList = list;
         accLists.setExpandedPane(paneOf(list));
@@ -144,8 +148,22 @@ public class MainController extends Controller {
 
     void closeList() {
         paneCenter.getChildren().setAll(boxWelcome);
+        taskPanel = null;
         openList = null;
         refresh();
+        paneCenter.requestFocus();
+    }
+
+    void showTaskPanel(Parent panel) {
+        closeTaskPanel();
+        StackPane.setAlignment(panel, Pos.CENTER_RIGHT);
+        paneCenter.getChildren().add(panel);
+        taskPanel = panel;
+    }
+
+    void closeTaskPanel() {
+        paneCenter.getChildren().remove(taskPanel);
+        taskPanel = null;
         paneCenter.requestFocus();
     }
 

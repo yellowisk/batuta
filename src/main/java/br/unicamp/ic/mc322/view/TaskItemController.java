@@ -61,6 +61,13 @@ public class TaskItemController extends Controller {
 
     }
 
+    void setOnOpen(Runnable open) {
+        onCardClick.setOnMouseClicked(e -> {
+            if (!chkCompleted.isHover() && !chkStarTask.isHover())
+                open.run();
+        });
+    }
+
     private static void hide(CheckBox box) {
         box.setVisible(false);
         box.setManaged(false);
