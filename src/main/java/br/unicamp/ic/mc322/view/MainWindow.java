@@ -142,8 +142,11 @@ public class MainWindow extends Application {
         Rectangle2D screen = Screen.getPrimary().getVisualBounds();
         stage.setMinWidth(resizable ? Math.min(root.minWidth(-1), screen.getWidth()) : 0);
         stage.setMinHeight(resizable ? Math.min(root.minHeight(-1), screen.getHeight()) : 0);
-        stage.setWidth(Math.min(stage.getWidth(), screen.getWidth()));
-        stage.setHeight(Math.min(stage.getHeight(), screen.getHeight()));
+        // Antes do primeiro show() o stage.getWidth() é NaN
+        if (root.prefWidth(-1) > screen.getWidth() || root.prefHeight(-1) > screen.getHeight()) {
+            stage.setWidth(Math.min(root.prefWidth(-1), screen.getWidth()));
+            stage.setHeight(Math.min(root.prefHeight(-1), screen.getHeight()));
+        }
         stage.centerOnScreen();
         return controller;
     }
