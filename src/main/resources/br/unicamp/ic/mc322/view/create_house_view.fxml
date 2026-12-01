@@ -29,7 +29,7 @@
     </VBox>
 
     <!-- Cabeçalho da seção + Formulário -->
-    <VBox spacing="15.0">
+    <VBox minHeight="-Infinity" spacing="15.0">
         <VBox.margin>
             <Insets top="14.0" />
         </VBox.margin>
@@ -48,6 +48,10 @@
             </VBox>
             <TextField fx:id="txtHouseName" onAction="#onBtnConfirmCreateHouseClick" prefWidth="175.0" promptText="Nome da casa" styleClass="input-field" />
         </HBox>
+
+        <!-- Nome inválido, falha ao salvar e aviso de que o save atual vai ser substituído -->
+        <Label fx:id="lblMessage" managed="false" maxWidth="420.0" styleClass="font-text-danger" visible="false" wrapText="true" />
+        <Label fx:id="lblOverwrite" managed="false" maxWidth="420.0" styleClass="font-caption" visible="false" wrapText="true" />
     </VBox>
 
     <Region prefHeight="19.0" prefWidth="420.0" VBox.vgrow="ALWAYS" />

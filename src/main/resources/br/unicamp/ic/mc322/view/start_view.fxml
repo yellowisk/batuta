@@ -23,7 +23,7 @@
       </ImageView>
       <Label styleClass="font-display-title" text="BATUTA" />
    </VBox>
-   <VBox prefHeight="165.0" prefWidth="420.0" spacing="15.0">
+   <VBox minHeight="-Infinity" prefWidth="420.0" spacing="15.0">
       <children>
       
          <!-- Opção 1: Criar uma nova casa -->
@@ -45,9 +45,13 @@
             <VBox spacing="4.0" HBox.hgrow="ALWAYS">
                <Label styleClass="font-body-bold" text="Carregar casa de um save" />
                <Label styleClass="font-body-light" text="Carrega uma casa a partir de um arquivo" wrapText="true" />
+               <Label fx:id="lblLastSave" styleClass="font-caption" />
             </VBox>
             <Button fx:id="btnLoadHouseFromFile" minWidth="120.0" mnemonicParsing="false" onAction="#onBtnLoadHouseFromFile" prefHeight="34.0" prefWidth="100.0" styleClass="btn-secondary, btn-elevated" text="Carregar" />
          </HBox>
+
+         <!-- Aviso de save inexistente ou com erro -->
+         <Label fx:id="lblMessage" managed="false" maxWidth="420.0" styleClass="font-text-danger" visible="false" wrapText="true" />
       </children>
    </VBox>
 

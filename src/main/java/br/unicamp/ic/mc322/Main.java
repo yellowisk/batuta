@@ -1,49 +1,15 @@
 package br.unicamp.ic.mc322;
 
+import br.unicamp.ic.mc322.view.MainWindow;
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.text.Font;
-import javafx.stage.Stage;
 
-import java.util.Objects;
-
-public class Main extends Application {
-
-    @Override
-    public void start(Stage primaryStage) throws Exception {
-        carregarFontes();
-
-        Parent root = FXMLLoader.load(
-                Objects.requireNonNull(getClass().getResource("/br/unicamp/ic/mc322/view/start_view.fxml"))
-        );
-
-        Scene scene = new Scene(root);
-        primaryStage.setTitle("Batuta");
-        primaryStage.setScene(scene);
-        primaryStage.setResizable(false);
-        primaryStage.show();
+public class Main {
+    private Main() {
     }
 
-    private void carregarFontes() {
-        String basePath = "/br/unicamp/ic/mc322/view/fonts/";
-        String[] fontes = {
-                "BryndanWrite-Regular.ttf",
-                "Nunito-Regular.ttf",
-                "Nunito-Light.ttf",
-                "Nunito-Medium.ttf",
-                "Nunito-Bold.ttf"
-        };
-        for (String fonte : fontes) {
-            var stream = getClass().getResourceAsStream(basePath + fonte);
-            if (stream != null) {
-                Font.loadFont(stream, 14);
-            }
-        }
-    }
-
+    /* Se a classe do main estender Application, o Java exige o
+    JavaFX no module path e falha ao rodar pela IDE ou pelo .jar */
     public static void main(String[] args) {
-        launch(args);
+        Application.launch(MainWindow.class, args);
     }
 }
