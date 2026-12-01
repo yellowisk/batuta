@@ -8,6 +8,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -31,13 +32,17 @@ public class ListController extends Controller {
     private Button btnNewTask;
 
     @FXML
-    private Button btnSort;
+    private ChoiceBox<?> cbxSort;
 
     @FXML
     private CheckBox chkListCompleted;
 
     @FXML
     private Label lblMessage;
+
+    @FXML
+    private CheckBox chkToggleSortDir;
+    // TODO: add custom arrow icon for the checkbox
 
     @FXML
     private Label lblTotalCost;
@@ -129,11 +134,6 @@ public class ListController extends Controller {
 
     void closeTask() {
         main.closeTaskPanel();
-    }
-
-    @FXML
-    void onBtnSortClick(ActionEvent event) {
-
     }
 
     @FXML

@@ -42,6 +42,9 @@ public class TaskController extends Controller {
     private static final int NEXT_OCCURRENCES = 5;
 
     @FXML
+    private VBox boxAssociatedNote;
+
+    @FXML
     private HBox boxCreationDate;
 
     @FXML
@@ -54,6 +57,9 @@ public class TaskController extends Controller {
     private VBox boxNextOccurrence;
 
     @FXML
+    private VBox boxReminder;
+
+    @FXML
     private HBox boxRecurrence;
 
     @FXML
@@ -63,10 +69,13 @@ public class TaskController extends Controller {
     private Button btnCloseTask;
 
     @FXML
-    private Button btnDelete;
+    private Button btnDeleteTask;
 
     @FXML
     private Button btnSave;
+
+    @FXML
+    private Button btnSelectNote;
 
     @FXML
     private ComboBox<String> cbRecurrence;
@@ -88,6 +97,12 @@ public class TaskController extends Controller {
 
     @FXML
     private TextField txtInterval;
+
+    @FXML
+    private Label lblNoteDesc;
+
+    @FXML
+    private Label lblNoteTitle;
 
     @FXML
     private TextArea txtTaskDescription;
@@ -136,7 +151,9 @@ public class TaskController extends Controller {
         setShown(boxRecurrence, isRecurring);
         setShown(boxNextOccurrence, isRecurring);
         setShown(boxCreationDate, element != null);
-        setShown(btnDelete, element != null);
+        setShown(btnDeleteTask, element != null);
+        // Lembrete (R007) só existe em tarefa
+        setShown(boxReminder, isTask);
 
         if (element == null) {
             dpDeadline.setValue(LocalDate.now());
@@ -163,7 +180,7 @@ public class TaskController extends Controller {
     }
 
     @FXML
-    void onBtnDeleteClick(ActionEvent event) {
+    void onBtnDeleteTaskClick(ActionEvent event) {
         if (!window.confirm("Excluir \"" + element.getTitle() + "\"?", "Isso não pode ser desfeito.",
                 "Excluir", "Cancelar"))
             return;
@@ -282,6 +299,11 @@ public class TaskController extends Controller {
             chip.getStyleClass().add(paneNextOccurrences.getChildren().isEmpty() ? "date-chip-next" : "date-chip");
             paneNextOccurrences.getChildren().add(chip);
         }
+    }
+
+    @FXML
+    void onBtnSelectNoteClick(ActionEvent event) {
+
     }
 
 }
