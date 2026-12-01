@@ -366,6 +366,28 @@
     -fx-padding: 16px;
 }
 
+/* Painel que abre por cima da lista (tarefa/nota) */
+.side-panel {
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.15), 16, 0, 0, 4);
+}
+
+/* Datas das próximas ocorrências (a primeira em destaque) */
+.date-chip,
+.date-chip-next {
+    -fx-background-radius: 999px;
+    -fx-padding: 3px 10px;
+    -fx-font-size: 13px;
+}
+.date-chip {
+    -fx-background-color: -color-accent-light;
+    -fx-text-fill: -color-navy;
+}
+.date-chip-next {
+    -fx-background-color: -color-accent;
+    -fx-text-fill: -color-white;
+    -fx-font-weight: bold;
+}
+
 /* Janela flutuante/Modal */
 .modal-dialog {
     -fx-background-color: -color-surface;

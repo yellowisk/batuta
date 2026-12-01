@@ -6,14 +6,20 @@ import br.unicamp.ic.mc322.model.lists.NoteList;
 import br.unicamp.ic.mc322.model.lists.ShoppingList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public class ListController extends Controller {
+
+    @FXML
+    private HBox boxActions;
 
     @FXML
     private VBox boxItems;
@@ -31,13 +37,17 @@ public class ListController extends Controller {
     private Button btnNewTask;
 
     @FXML
-    private Button btnSort;
+    private ChoiceBox<?> cbxSort;
 
     @FXML
     private CheckBox chkListCompleted;
 
     @FXML
     private Label lblMessage;
+
+    @FXML
+    private CheckBox chkToggleSortDir;
+    // TODO: add custom arrow icon for the checkbox
 
     @FXML
     private Label lblTotalCost;
@@ -77,11 +87,18 @@ public class ListController extends Controller {
         refresh();
     }
 
+    /* Menor largura em que a fileira de botões cabe sem cortar nada */
+    double neededWidth() {
+        Insets padding = ((VBox) getRoot()).getPadding();
+        return boxActions.minWidth(-1) + padding.getLeft() + padding.getRight();
+    }
+
     void refresh() {
         boxItems.getChildren().clear();
         for (Element e : list.getSortedElements()) {
             TaskItemController item = window.load("task_item.fxml");
             item.setElement(e);
+            item.setOnOpen(() -> openTask(e));
             boxItems.getChildren().add(item.getRoot());
         }
         if (boxItems.getChildren().isEmpty()) {
@@ -120,12 +137,18 @@ public class ListController extends Controller {
 
     @FXML
     void onBtnNewTaskClick(ActionEvent event) {
-
+        openTask(null);
     }
 
-    @FXML
-    void onBtnSortClick(ActionEvent event) {
+    void openTask(Element e) {
+        TaskController panel = window.load("task_panel.fxml");
+        panel.setOwner(this);
+        panel.edit(e, list);
+        main.showTaskPanel(panel.getRoot());
+    }
 
+    void closeTask() {
+        main.closeTaskPanel();
     }
 
     @FXML

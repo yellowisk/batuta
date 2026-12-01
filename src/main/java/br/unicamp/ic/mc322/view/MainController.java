@@ -10,6 +10,9 @@ import br.unicamp.ic.mc322.model.lists.ShoppingList;
 import br.unicamp.ic.mc322.model.lists.TodoList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.control.Accordion;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -26,6 +29,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public class MainController extends Controller {
+    private static final double TASK_PANEL_GAP = 16;
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm");
 
     @FXML
@@ -90,6 +94,8 @@ public class MainController extends Controller {
 
     private House house;
     private ElementList<?> openList;
+    private ListController listPanel;
+    private Parent taskPanel;
 
     @FXML
     private void initialize() {
@@ -99,6 +105,7 @@ public class MainController extends Controller {
             if (!focused && house != null)
                 renameHouse();
         });
+        paneCenter.widthProperty().addListener((obs, old, width) -> placeTaskPanel());
     }
 
     void setHouse(House house) {
@@ -135,6 +142,8 @@ public class MainController extends Controller {
         controller.setMain(this);
         controller.setList(list);
         paneCenter.getChildren().setAll(controller.getRoot());
+        listPanel = controller;
+        taskPanel = null;
 
         openList = list;
         accLists.setExpandedPane(paneOf(list));
@@ -144,9 +153,36 @@ public class MainController extends Controller {
 
     void closeList() {
         paneCenter.getChildren().setAll(boxWelcome);
+        listPanel = null;
+        taskPanel = null;
         openList = null;
         refresh();
         paneCenter.requestFocus();
+    }
+
+    void showTaskPanel(Parent panel) {
+        closeTaskPanel();
+        StackPane.setAlignment(panel, Pos.CENTER_RIGHT);
+        paneCenter.getChildren().add(panel);
+        taskPanel = panel;
+        placeTaskPanel();
+    }
+
+    void closeTaskPanel() {
+        paneCenter.getChildren().remove(taskPanel);
+        taskPanel = null;
+        placeTaskPanel();
+        paneCenter.requestFocus();
+    }
+
+    /* Com espaço, a lista encolhe e o painel do item fica ao lado.
+     sem espaço, o painel fica por cima da lista */
+    private void placeTaskPanel() {
+        if (listPanel == null)
+            return;
+        double side = taskPanel == null ? 0 : taskPanel.prefWidth(-1) + TASK_PANEL_GAP;
+        boolean fits = side > 0 && paneCenter.getWidth() - side >= listPanel.neededWidth();
+        StackPane.setMargin(listPanel.getRoot(), fits ? new Insets(0, side, 0, 0) : Insets.EMPTY);
     }
 
     @FXML
