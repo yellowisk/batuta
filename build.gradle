@@ -29,6 +29,7 @@ javafx {
 
 application {
     mainClass = 'br.unicamp.ic.mc322.Main'
+    applicationDefaultJvmArgs = ['--enable-native-access=javafx.graphics']
 }
 
 tasks.withType(JavaCompile).configureEach {
