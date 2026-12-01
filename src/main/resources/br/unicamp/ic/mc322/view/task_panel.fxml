@@ -59,7 +59,28 @@
                 <Label fx:id="lblNextOccurrence" styleClass="font-body-regular" text="XX/XX/XXXX" />
             </children>
         </HBox>
-      <Region prefHeight="200.0" prefWidth="200.0" />
+      <VBox prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+         <children>
+            <HBox prefHeight="41.0" prefWidth="328.0">
+               <children>
+                  <Label prefHeight="20.0" prefWidth="129.0" styleClass="font-body-bold" text="Nota associada:" />
+                  <Region prefHeight="98.0" prefWidth="108.0" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="btnSelectNote" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onBtnSelectNoteClick" prefHeight="34.0" prefWidth="108.0" styleClass="btn-muted" text="Selecionar" />
+               </children>
+            </HBox>
+            <HBox prefHeight="107.0" prefWidth="328.0">
+               <children>
+                  <Region prefHeight="100.0" prefWidth="35.0" />
+                  <VBox fx:id="boxAssociatedNote" prefHeight="200.0" prefWidth="100.0" styleClass="card-flat" visible="false" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label fx:id="lblNoteTitle" alignment="TOP_LEFT" text="Título da nota" />
+                        <Label fx:id="lblNoteDesc" text="Descrição da nota..." />
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+         </children>
+      </VBox>
 
         <HBox alignment="CENTER" spacing="12.0">
             <children>
@@ -72,5 +93,15 @@
                 </Button>
             </children>
         </HBox>
+      <HBox alignment="CENTER" prefHeight="32.0" prefWidth="328.0">
+         <children>
+            <Button fx:id="btnDeleteTask" mnemonicParsing="false" onAction="#onBtnDeleteTaskClick" style="-fx-alignment: CENTER;" text="Excluir">
+               <styleClass>
+                  <String fx:value="font-text-danger" />
+                  <String fx:value="btn-link" />
+               </styleClass>
+            </Button>
+         </children>
+      </HBox>
     </children>
 </VBox>

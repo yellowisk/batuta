@@ -9,8 +9,12 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 
 public class TaskController {
+
+    @FXML
+    private VBox boxAssociatedNote;
 
     @FXML
     private HBox boxNextOccurrence;
@@ -25,7 +29,13 @@ public class TaskController {
     private Button btnCloseTask;
 
     @FXML
+    private Button btnDeleteTask;
+
+    @FXML
     private Button btnSave;
+
+    @FXML
+    private Button btnSelectNote;
 
     @FXML
     private ComboBox<?> cbRecurrence;
@@ -38,6 +48,12 @@ public class TaskController {
 
     @FXML
     private Label lblNextOccurrence;
+
+    @FXML
+    private Label lblNoteDesc;
+
+    @FXML
+    private Label lblNoteTitle;
 
     @FXML
     private TextArea txtTaskDescription;
@@ -56,7 +72,17 @@ public class TaskController {
     }
 
     @FXML
+    void onBtnDeleteTaskClick(ActionEvent event) {
+
+    }
+
+    @FXML
     void onBtnSaveClick(ActionEvent event) {
+
+    }
+
+    @FXML
+    void onBtnSelectNoteClick(ActionEvent event) {
 
     }
 
