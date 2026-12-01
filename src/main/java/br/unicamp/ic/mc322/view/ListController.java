@@ -106,7 +106,11 @@ public class ListController extends Controller {
 
     @FXML
     void onBtnClearListClick(ActionEvent event) {
-
+        if (!window.confirm("Limpar a lista \"" + list.getTitle() + "\"?",
+                null,
+                "Limpar", "Cancelar"))
+            return;
+        list.clearList();
     }
 
     @FXML
