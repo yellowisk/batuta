@@ -4,6 +4,7 @@ import br.unicamp.ic.mc322.model.Element;
 import br.unicamp.ic.mc322.model.lists.ElementList;
 import br.unicamp.ic.mc322.model.lists.NoteList;
 import br.unicamp.ic.mc322.model.lists.ShoppingList;
+import br.unicamp.ic.mc322.model.lists.TodoList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -80,10 +81,21 @@ public class ListController extends Controller {
         txtListDescription.setText(list.getDesc());
         txtListDescription.textProperty().addListener((obs, old, text) -> list.setDesc(text.strip()));
 
-        if (list instanceof NoteList<?>)
+        if (list instanceof NoteList<?>){
             btnNewTask.setText("+ Nova nota");
-        else if (list instanceof ShoppingList)
-            btnNewTask.setText("+ Novo item");
+        }
+        else {
+            if (list instanceof ShoppingList){
+                btnNewTask.setText("+ Novo item");}
+        } 
+        if(list instanceof TodoList<?> toDoList){
+            chkListCompleted.setVisible(true);
+            chkListCompleted.setManaged(true);
+            chkListCompleted.setSelected( toDoList.isCompleted());
+        }
+        else{            
+            chkListCompleted.setVisible(false);}
+
         refresh();
     }
 
@@ -95,6 +107,11 @@ public class ListController extends Controller {
 
     void refresh() {
         boxItems.getChildren().clear();
+        if (list instanceof ShoppingList shoppingList) {
+            showMessage(lblTotalCost, String.format("Total: R$ %.2f", shoppingList.getTotalCost()));
+        } else {
+            lblTotalCost.setVisible(false);
+        }
         for (Element e : list.getSortedElements()) {
             TaskItemController item = window.load("task_item.fxml");
             item.setElement(e);
@@ -123,11 +140,13 @@ public class ListController extends Controller {
 
     @FXML
     void onBtnClearListClick(ActionEvent event) {
-        if (!window.confirm("Limpar a lista \"" + list.getTitle() + "\"?",
-                null,
-                "Limpar", "Cancelar"))
-            return;
+        if( !window.confirm("Limpar a lista \"" + list.getTitle() + "\"?",
+            null,
+            "Limpar", "Cancelar")){
+                return; 
+            }
         list.clearList();
+        refresh();
     }
 
     @FXML
@@ -153,6 +172,10 @@ public class ListController extends Controller {
 
     @FXML
     void onChkListCompletedAction(ActionEvent event) {
+        if(list instanceof TodoList<?> toDoList){
+            toDoList.setCompleted(chkListCompleted.isSelected());
+            refresh();
+        }
 
     }
 

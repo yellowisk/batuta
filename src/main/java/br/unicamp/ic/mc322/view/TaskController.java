@@ -158,11 +158,15 @@ public class TaskController extends Controller {
         if (element == null) {
             dpDeadline.setValue(LocalDate.now());
         } else {
+             
             txtTaskTitle.setText(element.getTitle());
+            
+            
             txtTaskDescription.setText(element.getDesc() == null ? "" : element.getDesc());
             lblCreationDate.setText(element.getCreationDate().format(DATE_TIME_FORMAT));
-            if (element instanceof Task task)
+            if (element instanceof Task task){
                 dpDeadline.setValue(task.getDeadline());
+               }
             if (element instanceof RecurringTask task)
                 showStrategy(task.getCurrRecurringStrategy());
         }
