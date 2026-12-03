@@ -36,6 +36,17 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// Tira os WARNINGs do JavaFX ao rodar pelo IntelliJ
+tasks.withType(JavaExec).matching { it.name != 'run' }.configureEach { task ->
+    task.doFirst {
+        def fxJars = task.classpath.filter { it.name.startsWith('javafx-') }
+        task.classpath = task.classpath - fxJars
+        task.jvmArgs '--module-path', fxJars.asPath,
+                '--add-modules', javafx.modules.join(','),
+                '--enable-native-access=javafx.graphics'
+    }
+}
+
 test {
     useJUnitPlatform()
     testLogging {
