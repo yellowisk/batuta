@@ -1,6 +1,9 @@
 package br.unicamp.ic.mc322.view;
 
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 import br.unicamp.ic.mc322.exception.SaveWriteException;
 import br.unicamp.ic.mc322.model.House;
@@ -34,6 +37,9 @@ import javafx.scene.layout.VBox;
 public class MainController extends Controller {
     private static final double TASK_PANEL_GAP = 16;
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm");
+    private static final List<String> GREETINGS = List.of("Konnichiwa!", "Oi!", "Hello!", "¡Hola!", "Bonjour!", "Ciao!");
+    private static final Random RANDOM = new Random();
+    private static String lastGreeting;
 
     @FXML
     private Accordion accLists;
@@ -103,6 +109,7 @@ public class MainController extends Controller {
 
     @FXML
     private void initialize() {
+        greet();
         txtHouseTitle.textProperty().addListener((obs, old, text) -> hideMessage(lblHouseMessage));
         // Clicar fora do campo também confirma o nome novo
         txtHouseTitle.focusedProperty().addListener((obs, was, focused) -> {
@@ -161,12 +168,20 @@ public class MainController extends Controller {
     }
 
     void closeList() {
+        greet();
         paneCenter.getChildren().setAll(boxWelcome);
         listPanel = null;
         taskPanel = null;
         openList = null;
         refresh();
         paneCenter.requestFocus();
+    }
+
+    private void greet() {
+        List<String> options = new ArrayList<>(GREETINGS);
+        options.remove(lastGreeting);
+        lastGreeting = options.get(RANDOM.nextInt(options.size()));
+        lblWelcome.setText(lastGreeting);
     }
 
     void showTaskPanel(Parent panel) {
