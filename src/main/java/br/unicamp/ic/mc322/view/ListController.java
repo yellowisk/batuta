@@ -5,6 +5,7 @@ import br.unicamp.ic.mc322.model.lists.ElementList;
 import br.unicamp.ic.mc322.model.lists.NoteList;
 import br.unicamp.ic.mc322.model.lists.ShoppingList;
 import br.unicamp.ic.mc322.model.lists.TodoList;
+import br.unicamp.ic.mc322.strategy.sorting.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -38,7 +39,7 @@ public class ListController extends Controller {
     private Button btnNewTask;
 
     @FXML
-    private ChoiceBox<?> cbxSort;
+    private ChoiceBox<String> cbxSort;
 
     @FXML
     private CheckBox chkListCompleted;
@@ -48,7 +49,7 @@ public class ListController extends Controller {
 
     @FXML
     private CheckBox chkToggleSortDir;
-    // TODO: add custom arrow icon for the checkbox
+
 
     @FXML
     private Label lblTotalCost;
@@ -68,6 +69,27 @@ public class ListController extends Controller {
 
     @FXML
     private void initialize() {
+        cbxSort.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, selecionado) -> {
+            if (list == null || selecionado == null) return;
+
+            switch (selecionado) {
+                case "Data de criação" -> list.setCurrSortingStrategy(new DateSortingStrategy());
+                case "Nome" -> list.setCurrSortingStrategy(new TitleSortingStrategy());
+                case "Prazo" -> {
+                    if (list instanceof TodoList<?> toDoList) {
+                        toDoList.setCurrSortingStrategy(new DeadlineSortingStrategy());
+                    }
+                }
+            }
+            refresh();
+        });
+
+        chkToggleSortDir.setOnAction(event -> {
+            if (list != null) {
+                list.toggleSortOrder();
+                refresh();
+            }
+        });
         txtListTitle.textProperty().addListener((obs, old, text) -> hideMessage(lblMessage));
         txtListTitle.focusedProperty().addListener((obs, was, focused) -> {
             if (!focused && list != null)
@@ -76,6 +98,13 @@ public class ListController extends Controller {
     }
 
     void setList(ElementList<?> list) {
+        cbxSort.getItems().clear();
+        cbxSort.getItems().addAll("Data de criação", "Nome");
+        if (list instanceof TodoList<?>) {
+            cbxSort.getItems().add("Prazo");
+        }
+        cbxSort.setValue("Data de criação");
+        chkToggleSortDir.setSelected(list.isDescending());
         this.list = list;
         txtListTitle.setText(list.getTitle());
         txtListDescription.setText(list.getDesc());

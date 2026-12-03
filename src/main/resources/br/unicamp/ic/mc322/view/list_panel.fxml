@@ -43,7 +43,7 @@
             <Region prefHeight="34.0" prefWidth="89.0" HBox.hgrow="ALWAYS" />
             <Button fx:id="btnDeleteList" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onBtnDeleteListClick" style="-fx-alignment: CENTER; -fx-text-fill: -color-danger;" styleClass="btn-link" text="Excluir lista" />
             <Button fx:id="btnClearList" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onBtnClearListClick" style="-fx-alignment: CENTER; -fx-text-fill: -color-danger;" styleClass="btn-link" text="Limpar" textFill="#e63946" />
-            <ChoiceBox fx:id="cbxSort" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="116.0" styleClass="btn-secondary" />
+            <ChoiceBox fx:id="cbxSort" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="130.0" styleClass="btn-secondary" />
             <CheckBox fx:id="chkToggleSortDir" mnemonicParsing="false" styleClass="chk-sort" />
             <Button fx:id="btnNewTask" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onBtnNewTaskClick" prefHeight="34.0" prefWidth="124.0" styleClass="btn-primary" text="+ Nova tarefa" />
          </children>
