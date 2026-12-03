@@ -2,6 +2,7 @@ package br.unicamp.ic.mc322.model.lists;
 
 import br.unicamp.ic.mc322.model.Note;
 import br.unicamp.ic.mc322.model.Task;
+import br.unicamp.ic.mc322.strategy.sorting.DateSortingStrategy;
 import br.unicamp.ic.mc322.strategy.sorting.TitleSortingStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -13,6 +14,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -135,6 +137,16 @@ public class ElementListTest {
     @Nested
     @DisplayName("Ordenação e Direção")
     class SortingTests {
+
+        @Test
+        @DisplayName("Deve informar o critério de ordenação atual, começando por data de criação")
+        void mustExposeCurrentSortingStrategy() {
+            assertInstanceOf(DateSortingStrategy.class, list.getCurrSortingStrategy());
+
+            TitleSortingStrategy byTitle = new TitleSortingStrategy();
+            list.setCurrSortingStrategy(byTitle);
+            assertEquals(byTitle, list.getCurrSortingStrategy());
+        }
 
         @Test
         @DisplayName("Deve usar data de criação crescente como ordenação padrão sem alterar a lista original")

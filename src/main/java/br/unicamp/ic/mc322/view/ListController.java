@@ -1,5 +1,7 @@
 package br.unicamp.ic.mc322.view;
 
+import java.util.Locale;
+
 import br.unicamp.ic.mc322.model.Element;
 import br.unicamp.ic.mc322.model.lists.ElementList;
 import br.unicamp.ic.mc322.model.lists.NoteList;
@@ -19,6 +21,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public class ListController extends Controller {
+    private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
 
     @FXML
     private HBox boxActions;
@@ -63,16 +66,24 @@ public class ListController extends Controller {
     private MainController main;
     private ElementList<?> list;
 
+    private static String sortName(SortingStrategy<?> strategy) {
+        if (strategy instanceof TitleSortingStrategy)
+            return "Nome";
+        if (strategy instanceof DeadlineSortingStrategy)
+            return "Prazo";
+        return "Data de criação";
+    }
+
     void setMain(MainController main) {
         this.main = main;
     }
 
     @FXML
     private void initialize() {
-        cbxSort.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, selecionado) -> {
-            if (list == null || selecionado == null) return;
+        cbxSort.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, selected) -> {
+            if (list == null || selected == null) return;
 
-            switch (selecionado) {
+            switch (selected) {
                 case "Data de criação" -> list.setCurrSortingStrategy(new DateSortingStrategy());
                 case "Nome" -> list.setCurrSortingStrategy(new TitleSortingStrategy());
                 case "Prazo" -> {
@@ -103,27 +114,27 @@ public class ListController extends Controller {
         if (list instanceof TodoList<?>) {
             cbxSort.getItems().add("Prazo");
         }
-        cbxSort.setValue("Data de criação");
+        // A lista lembra a ordenação escolhida enquanto o programa está aberto
+        cbxSort.setValue(sortName(list.getCurrSortingStrategy()));
         chkToggleSortDir.setSelected(list.isDescending());
         this.list = list;
         txtListTitle.setText(list.getTitle());
         txtListDescription.setText(list.getDesc());
         txtListDescription.textProperty().addListener((obs, old, text) -> list.setDesc(text.strip()));
 
-        if (list instanceof NoteList<?>){
+        if (list instanceof NoteList<?>) {
             btnNewTask.setText("+ Nova nota");
+        } else if (list instanceof ShoppingList) {
+            btnNewTask.setText("+ Novo item");
         }
-        else {
-            if (list instanceof ShoppingList){
-                btnNewTask.setText("+ Novo item");}
-        } 
-        if(list instanceof TodoList<?> toDoList){
-            chkListCompleted.setVisible(true);
-            chkListCompleted.setManaged(true);
-            chkListCompleted.setSelected( toDoList.isCompleted());
+
+        // Só lista de tarefas pode ser concluída
+        if (list instanceof TodoList<?> toDoList) {
+            setShown(chkListCompleted, true);
+            chkListCompleted.setSelected(toDoList.isCompleted());
+        } else {
+            setShown(chkListCompleted, false);
         }
-        else{            
-            chkListCompleted.setVisible(false);}
 
         refresh();
     }
@@ -137,7 +148,7 @@ public class ListController extends Controller {
     void refresh() {
         boxItems.getChildren().clear();
         if (list instanceof ShoppingList shoppingList) {
-            showMessage(lblTotalCost, String.format("Total: R$ %.2f", shoppingList.getTotalCost()));
+            showMessage(lblTotalCost, String.format(PT_BR, "Total: R$ %.2f", shoppingList.getTotalCost()));
         } else {
             lblTotalCost.setVisible(false);
         }
