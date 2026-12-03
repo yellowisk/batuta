@@ -17,9 +17,9 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<SplitPane fx:id="splitPaneMain" dividerPositions="0.3494318181818182" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="560.0" minWidth="900.0" prefHeight="720.0" prefWidth="1080.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.unicamp.ic.mc322.view.MainController">
+<SplitPane fx:id="splitPaneMain" dividerPositions="0.29" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="560.0" minWidth="900.0" prefHeight="720.0" prefWidth="1080.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.unicamp.ic.mc322.view.MainController">
   <items>
-      <StackPane fx:id="paneLeft" minWidth="260.0" prefHeight="150.0" prefWidth="200.0">
+      <StackPane fx:id="paneLeft" minWidth="260.0" SplitPane.resizableWithParent="false" prefHeight="150.0" prefWidth="200.0">
          <children>
             <VBox alignment="TOP_CENTER" prefHeight="718.0" prefWidth="462.0" spacing="20.0" style="-fx-opaque-insets: 10px 10px 10px 10px;" styleClass="surface-panel">
                <opaqueInsets>

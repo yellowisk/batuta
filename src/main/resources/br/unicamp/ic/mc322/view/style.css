@@ -106,6 +106,11 @@
     -fx-font-weight: bold;
 }
 
+.task-completed,
+.task-completed .text {
+    -fx-text-fill: -color-neutral-dark;
+    -fx-strikethrough: true;
+}
 /* ==========================================================================
    BOTÕES
    ========================================================================== */
@@ -176,6 +181,30 @@
     -fx-alignment: CENTER_LEFT;
     -fx-background-insets: 0;
     -fx-effect: none;
+}
+/*Seta de ordenação crescente e decrescente */
+.chk-sort {
+    -fx-cursor: hand;
+    -fx-alignment: CENTER;
+    -fx-padding: 0;
+}
+
+.chk-sort .box {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.chk-sort .mark {
+    -fx-background-color: -color-ink;
+    -fx-shape: "M 3.6 9 L 3.6 1.5 L 1.2 3.9 L 0.5 3.2 L 4.1 0 L 7.7 3.2 L 7 3.9 L 4.6 1.5 L 4.6 9 Z";
+    -fx-scale-shape: true;
+    -fx-pref-width: 11px;
+    -fx-pref-height: 14px;
+}
+
+.chk-sort:selected .mark {
+    -fx-rotate: 180;
 }
 
 /* Botão ícone/fechar ('x') */

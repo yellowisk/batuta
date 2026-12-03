@@ -83,6 +83,10 @@ public abstract class ElementList<T extends Element> {
         return elements;
     }
 
+    public SortingStrategy<? super T> getCurrSortingStrategy() {
+        return currSortingStrategy;
+    }
+
     public void setCurrSortingStrategy(SortingStrategy<? super T> currSortingStrategy) {
         this.currSortingStrategy = currSortingStrategy;
     }

@@ -8,10 +8,12 @@ import br.unicamp.ic.mc322.model.lists.CleaningRoutineList;
 import br.unicamp.ic.mc322.model.lists.ElementList;
 import br.unicamp.ic.mc322.model.lists.ShoppingList;
 import br.unicamp.ic.mc322.model.lists.TodoList;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Accordion;
 import javafx.scene.control.Button;
@@ -22,6 +24,7 @@ import javafx.scene.control.TitledPane;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -96,6 +99,7 @@ public class MainController extends Controller {
     private ElementList<?> openList;
     private ListController listPanel;
     private Parent taskPanel;
+    private double sidebarWidth;
 
     @FXML
     private void initialize() {
@@ -106,6 +110,11 @@ public class MainController extends Controller {
                 renameHouse();
         });
         paneCenter.widthProperty().addListener((obs, old, width) -> placeTaskPanel());
+        splitPaneMain.addEventFilter(MouseEvent.MOUSE_RELEASED, e -> {
+            if (isDivider(e.getTarget()))
+                sidebarWidth = paneLeft.getWidth();
+        });
+        splitPaneMain.widthProperty().addListener((obs, old, width) -> Platform.runLater(this::restoreSidebar));
     }
 
     void setHouse(House house) {
@@ -183,6 +192,26 @@ public class MainController extends Controller {
         double side = taskPanel == null ? 0 : taskPanel.prefWidth(-1) + TASK_PANEL_GAP;
         boolean fits = side > 0 && paneCenter.getWidth() - side >= listPanel.neededWidth();
         StackPane.setMargin(listPanel.getRoot(), fits ? new Insets(0, side, 0, 0) : Insets.EMPTY);
+    }
+
+    private void restoreSidebar() {
+        if (sidebarWidth == 0)
+            sidebarWidth = paneLeft.getWidth();
+        double missing = Math.min(sidebarWidth - paneLeft.getWidth(), paneCenter.getWidth() - paneCenter.getMinWidth());
+        if (missing <= 0)
+            return;
+        Insets insets = splitPaneMain.getInsets();
+        double width = splitPaneMain.getWidth() - insets.getLeft() - insets.getRight();
+        SplitPane.Divider divider = splitPaneMain.getDividers().get(0);
+        divider.setPosition(divider.getPosition() + missing / width);
+    }
+
+    private static boolean isDivider(Object target) {
+        for (Node n = target instanceof Node node ? node : null; n != null; n = n.getParent()) {
+            if (n.getStyleClass().contains("split-pane-divider"))
+                return true;
+        }
+        return false;
     }
 
     @FXML
