@@ -15,7 +15,7 @@ public class ShoppingList extends TodoList<BuyingTask>{
             sum += item.getTotalCost();
         }
         this.totalCost = sum;
-        return sum;
+        return totalCost;
     }
 
     /* Recalcula a cada leitura, pois itens podem mudar custo

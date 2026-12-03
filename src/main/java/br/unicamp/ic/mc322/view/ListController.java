@@ -80,6 +80,14 @@ public class ListController extends Controller {
 
     @FXML
     private void initialize() {
+        txtListDescription.textProperty().addListener((obs, old, text) -> {
+            if (list == null) return;
+            try {
+                list.setDesc(text == null ? "" : text.strip());
+            } catch (IllegalArgumentException e) {
+                showMessage(lblMessage, e.getMessage());
+            }
+        });
         cbxSort.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, selected) -> {
             if (list == null || selected == null) return;
 
@@ -114,13 +122,12 @@ public class ListController extends Controller {
         if (list instanceof TodoList<?>) {
             cbxSort.getItems().add("Prazo");
         }
-        // A lista lembra a ordenação escolhida enquanto o programa está aberto
+        
         cbxSort.setValue(sortName(list.getCurrSortingStrategy()));
         chkToggleSortDir.setSelected(list.isDescending());
         this.list = list;
         txtListTitle.setText(list.getTitle());
         txtListDescription.setText(list.getDesc());
-        txtListDescription.textProperty().addListener((obs, old, text) -> list.setDesc(text.strip()));
 
         if (list instanceof NoteList<?>) {
             btnNewTask.setText("+ Nova nota");
@@ -128,7 +135,7 @@ public class ListController extends Controller {
             btnNewTask.setText("+ Novo item");
         }
 
-        // Só lista de tarefas pode ser concluída
+       
         if (list instanceof TodoList<?> toDoList) {
             setShown(chkListCompleted, true);
             chkListCompleted.setSelected(toDoList.isCompleted());
@@ -150,7 +157,7 @@ public class ListController extends Controller {
         if (list instanceof ShoppingList shoppingList) {
             showMessage(lblTotalCost, String.format(PT_BR, "Total: R$ %.2f", shoppingList.getTotalCost()));
         } else {
-            lblTotalCost.setVisible(false);
+            setShown(lblTotalCost,false);
         }
         for (Element e : list.getSortedElements()) {
             TaskItemController item = window.load("task_item.fxml");
