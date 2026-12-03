@@ -72,6 +72,30 @@
                 <FlowPane fx:id="paneNextOccurrences" hgap="6.0" vgap="6.0" />
             </children>
         </VBox>
+        <VBox fx:id="boxBuying" managed="false" spacing="8.0" visible="false">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <children>
+                        <Label styleClass="font-body-bold" text="Qtd:" />
+                        <TextField fx:id="txtQuantity" prefWidth="65.0" promptText="1" styleClass="input-forms-white" />
+                        <Label styleClass="font-body-bold" text="Unidade:" />
+                        <TextField fx:id="txtUnit" prefWidth="70.0" promptText="un" styleClass="input-forms-white" />
+                    </children>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <children>
+                        <Label styleClass="font-body-bold" text="Custo unit. (R$):" />
+                        <TextField fx:id="txtCost" prefWidth="90.0" promptText="0,00" styleClass="input-forms-white" />
+                    </children>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="6.0">
+                    <children>
+                        <Label styleClass="font-body-bold" text="Custo total:" />
+                        <Label fx:id="lblTotalCost" styleClass="font-body-regular" text="R$ 0,00" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
       <VBox fx:id="boxReminder" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
          <children>
             <HBox prefHeight="41.0" prefWidth="328.0">

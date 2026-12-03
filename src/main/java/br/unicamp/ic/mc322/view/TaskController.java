@@ -2,8 +2,10 @@ package br.unicamp.ic.mc322.view;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javafx.util.StringConverter;
 
 import br.unicamp.ic.mc322.model.BuyingTask;
 import br.unicamp.ic.mc322.model.Element;
@@ -21,6 +23,7 @@ import br.unicamp.ic.mc322.strategy.recurring.WeeklyRecurringStrategy;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
@@ -78,6 +81,9 @@ public class TaskController extends Controller {
     private Button btnSelectNote;
 
     @FXML
+    private Button btnRemoveNote;
+
+    @FXML
     private ComboBox<String> cbRecurrence;
 
     @FXML
@@ -110,9 +116,25 @@ public class TaskController extends Controller {
     @FXML
     private TextField txtTaskTitle;
 
+    @FXML
+    private HBox boxBuying;
+
+    @FXML
+    private TextField txtCost;
+
+    @FXML
+    private TextField txtQuantity;
+
+    @FXML
+    private TextField txtUnit;
+
+    @FXML
+    private Label lblTotalCost;
+
     private ListController owner;
     private ElementList<?> list;
     private Element element;
+    private Note selectedNote;
 
     @FXML
     private void initialize() {
@@ -132,6 +154,16 @@ public class TaskController extends Controller {
             setShown(boxInterval, INTERVAL.equals(type));
             updateNextOccurrences();
         });
+
+        txtCost.textProperty().addListener((obs, old, text) -> {
+            hideMessage(lblMessage);
+            updateTotalCost();
+        });
+        txtQuantity.textProperty().addListener((obs, old, text) -> {
+            hideMessage(lblMessage);
+            updateTotalCost();
+        });
+        txtUnit.textProperty().addListener((obs, old, text) -> hideMessage(lblMessage));
     }
 
     void setOwner(ListController owner) {
@@ -144,28 +176,44 @@ public class TaskController extends Controller {
 
         boolean isTask = !(list instanceof NoteList<?>);
         boolean isRecurring = list instanceof CleaningRoutineList;
+        boolean isBuying = list instanceof ShoppingList;
         lblHeader.setText(header());
         txtTaskTitle.setPromptText(isTask ? "Título da tarefa" : "Título da nota");
         txtTaskDescription.setPromptText(isTask ? "Descrição da tarefa..." : "Descrição da nota...");
         setShown(boxDeadline, isTask);
         setShown(boxRecurrence, isRecurring);
         setShown(boxNextOccurrence, isRecurring);
+        setShown(boxBuying, isBuying);
         setShown(boxCreationDate, element != null);
         setShown(btnDeleteTask, element != null);
-        // Lembrete (R007) só existe em tarefa
         setShown(boxReminder, isTask);
 
         if (element == null) {
             dpDeadline.setValue(LocalDate.now());
+            selectedNote = null;
+            if (isBuying) {
+                txtCost.setText("0,00");
+                txtQuantity.setText("1");
+                txtUnit.setText("un");
+            }
         } else {
             txtTaskTitle.setText(element.getTitle());
             txtTaskDescription.setText(element.getDesc() == null ? "" : element.getDesc());
             lblCreationDate.setText(element.getCreationDate().format(DATE_TIME_FORMAT));
-            if (element instanceof Task task)
+            if (element instanceof Task task) {
                 dpDeadline.setValue(task.getDeadline());
+                selectedNote = task.getNote();
+            }
             if (element instanceof RecurringTask task)
                 showStrategy(task.getCurrRecurringStrategy());
+            if (element instanceof BuyingTask buying) {
+                txtCost.setText(String.format(Locale.forLanguageTag("pt-BR"), "%.2f", buying.getCost()));
+                txtQuantity.setText(String.valueOf(buying.getQuantity()));
+                txtUnit.setText(buying.getUnit());
+            }
         }
+        updateAssociatedNote();
+        updateTotalCost();
         updateNextOccurrences();
     }
 
@@ -231,12 +279,19 @@ public class TaskController extends Controller {
             return new Note(title, desc);
 
         LocalDate deadline = dpDeadline.getValue();
+        Task task = new Task(title, desc, deadline);
         if (list instanceof CleaningRoutineList)
-            return new RecurringTask(title, desc, deadline, strategy());
-        // TODO (João, R016): trocar os valores fixos pelos campos de custo, quantidade e unidade
-        if (list instanceof ShoppingList)
-            return new BuyingTask(title, desc, deadline, 0, 1, "un");
-        return new Task(title, desc, deadline);
+            task = new RecurringTask(title, desc, deadline, strategy());
+        if (list instanceof ShoppingList) {
+            float cost = parseFloat(txtCost.getText(), "O custo unitário deve ser um número válido.");
+            float quantity = parseFloat(txtQuantity.getText(), "A quantidade deve ser um número válido.");
+            String unit = txtUnit.getText() == null ? "" : txtUnit.getText().strip();
+            task = new BuyingTask(title, desc, deadline, cost, quantity, unit);
+        }
+
+        if (selectedNote != null)
+            task.addNote(selectedNote);
+        return task;
     }
 
     @SuppressWarnings("unchecked")
@@ -247,10 +302,20 @@ public class TaskController extends Controller {
     private void copy(Element draft, Element target) {
         target.setTitle(draft.getTitle());
         target.setDesc(draft.getDesc());
-        if (target instanceof Task task && draft instanceof Task d)
+        if (target instanceof Task task && draft instanceof Task d) {
             task.setDeadline(d.getDeadline());
+            if (d.getNote() != null)
+                task.addNote(d.getNote());
+            else
+                task.removeNote();
+        }
         if (target instanceof RecurringTask task && draft instanceof RecurringTask d)
             task.setCurrRecurringStrategy(d.getCurrRecurringStrategy());
+        if (target instanceof BuyingTask task && draft instanceof BuyingTask d) {
+            task.setCost(d.getCost());
+            task.setQuantity(d.getQuantity());
+            task.setUnit(d.getUnit());
+        }
     }
 
     private RecurringStrategy strategy() {
@@ -301,9 +366,99 @@ public class TaskController extends Controller {
         }
     }
 
+    private void updateTotalCost() {
+        if (!(list instanceof ShoppingList))
+            return;
+        try {
+            float cost = parseFloat(txtCost.getText(), "O custo deve ser um número válido.");
+            float quantity = parseFloat(txtQuantity.getText(), "A quantidade deve ser um número válido.");
+            if (cost < 0 || quantity <= 0) {
+                lblTotalCost.setText("R$ --");
+                return;
+            }
+            lblTotalCost.setText(String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f", cost * quantity));
+        } catch (IllegalArgumentException e) {
+            lblTotalCost.setText("R$ --");
+        }
+    }
+
+    private float parseFloat(String raw, String errorMessage) {
+        if (raw == null || raw.isBlank())
+            throw new IllegalArgumentException(errorMessage);
+        try {
+            return Float.parseFloat(raw.strip().replace(',', '.'));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(errorMessage);
+        }
+    }
+
     @FXML
     void onBtnSelectNoteClick(ActionEvent event) {
+        hideMessage(lblMessage);
+        List<Note> notes = availableNotes();
+        if (notes.isEmpty()) {
+            showMessage(lblMessage, "Não há notas cadastradas para associar.");
+            return;
+        }
 
+        Note initial = (selectedNote != null && notes.contains(selectedNote)) ? selectedNote : notes.get(0);
+        ChoiceDialog<Note> dialog = new ChoiceDialog<>(initial, notes);
+        dialog.initOwner(getRoot().getScene().getWindow());
+        dialog.setTitle("Batuta");
+        dialog.setHeaderText("Selecionar nota associada");
+        dialog.setContentText("Nota:");
+
+        @SuppressWarnings("unchecked")
+        ComboBox<Note> combo = (ComboBox<Note>) dialog.getDialogPane().lookup(".combo-box");
+        if (combo != null) {
+            combo.setConverter(new StringConverter<>() {
+                @Override
+                public String toString(Note n) {
+                    return n == null ? "" : n.getTitle();
+                }
+
+                @Override
+                public Note fromString(String s) {
+                    return null;
+                }
+            });
+        }
+
+        dialog.showAndWait().ifPresent(note -> {
+            selectedNote = note;
+            updateAssociatedNote();
+        });
     }
+
+    @FXML
+    void onBtnRemoveNoteClick(ActionEvent event) {
+        selectedNote = null;
+        updateAssociatedNote();
+    }
+
+    private List<Note> availableNotes() {
+        List<Note> notes = new ArrayList<>();
+        for (ElementList<?> elementList : window.getHouse().getLists()) {
+            if (elementList instanceof NoteList<?> noteList) {
+                notes.addAll(noteList.getElements());
+            }
+        }
+        return notes;
+    }
+
+    private void updateAssociatedNote() {
+        boolean hasNote = (selectedNote != null);
+        setShown(boxAssociatedNote, hasNote);
+        if (hasNote) {
+            lblNoteTitle.setText(selectedNote.getTitle());
+            String desc = selectedNote.getDesc();
+            boolean hasDesc = desc != null && !desc.isBlank();
+            setShown(lblNoteDesc, hasDesc);
+            if (hasDesc)
+                lblNoteDesc.setText(desc);
+        }
+    }
+
+    
 
 }
