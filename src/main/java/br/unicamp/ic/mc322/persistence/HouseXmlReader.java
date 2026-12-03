@@ -12,9 +12,16 @@ import org.w3c.dom.NodeList;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class HouseXmlReader {
+    private final Map<String, Note> notesById = new HashMap<>();
+    private final List<NoteLink> noteLinks = new ArrayList<>();
+
+    private record NoteLink(Task task, String noteId) {}
+
     HouseXmlReader() {}
 
     House read(Document d){
@@ -36,6 +43,7 @@ public class HouseXmlReader {
         for (org.w3c.dom.Element listXml : children(root, "list")) {
             house.addList(readList(listXml));
         }
+        linkNotes();
         return house;
     }
 
@@ -80,7 +88,24 @@ public class HouseXmlReader {
                 throw new SaveReadException("Elemento do tipo " + el.getClass().getSimpleName()
                         + " não pode ficar numa " + list.getClass().getSimpleName() + ".");
 
+            if (el instanceof Note note && elXml.hasAttribute("id")) {
+                String id = elXml.getAttribute("id");
+                if (notesById.putIfAbsent(id, note) != null) {
+                    throw new SaveReadException("Duas notas com o mesmo id \"" + id + "\".");
+                }
+            }
             list.addElement(type.cast(el));
+        }
+    }
+
+    private void linkNotes() {
+        for (NoteLink link : noteLinks) {
+            Note note = notesById.get(link.noteId());
+            if (note == null) {
+                throw new SaveReadException("O lembrete da tarefa \"" + link.task().getTitle()
+                        + "\" aponta para uma nota que não existe: " + link.noteId());
+            }
+            link.task().addNote(note);
         }
     }
 
@@ -112,9 +137,8 @@ public class HouseXmlReader {
         task.setStarred(readBoolean(xml, "isStarred"));
         task.setCompleted(readBoolean(xml, "isCompleted"));
 
-
         List<org.w3c.dom.Element> nested = children(xml, "element");
-        if (nested.size() > 1) {
+        if (nested.size() + (xml.hasAttribute("note") ? 1 : 0) > 1) {
             throw new SaveReadException("A tarefa \"" + title + "\" tem mais de um lembrete.");
         }
         if (!nested.isEmpty()) {
@@ -122,6 +146,9 @@ public class HouseXmlReader {
                 throw new SaveReadException("O lembrete da tarefa \"" + title + "\" não é uma nota.");
             }
             task.addNote(note);
+        }
+        if (xml.hasAttribute("note")) {
+            noteLinks.add(new NoteLink(task, xml.getAttribute("note")));
         }
         return task;
     }

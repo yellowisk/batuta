@@ -1,5 +1,10 @@
 package br.unicamp.ic.mc322.persistence;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Set;
+
 import javax.xml.parsers.ParserConfigurationException;
 
 import org.w3c.dom.Document;
@@ -7,9 +12,11 @@ import org.w3c.dom.Document;
 import br.unicamp.ic.mc322.exception.SaveWriteException;
 import br.unicamp.ic.mc322.model.BuyingTask;
 import br.unicamp.ic.mc322.model.Element;
+import br.unicamp.ic.mc322.model.Note;
 import br.unicamp.ic.mc322.model.RecurringTask;
 import br.unicamp.ic.mc322.model.Task;
 import br.unicamp.ic.mc322.model.lists.ElementList;
+import br.unicamp.ic.mc322.model.lists.NoteList;
 import br.unicamp.ic.mc322.model.lists.TodoList;
 import br.unicamp.ic.mc322.model.House;
 import br.unicamp.ic.mc322.strategy.recurring.IntervalRecurringStrategy;
@@ -17,6 +24,7 @@ import br.unicamp.ic.mc322.strategy.recurring.RecurringStrategy;
 
 public class HouseXmlWriter {
     private Document document;
+    private Map<Note, String> linkedNoteIds;
 
     HouseXmlWriter(){
     }
@@ -37,11 +45,36 @@ public class HouseXmlWriter {
         root.setAttribute("name", h.getName());
         document.appendChild(root);
 
+        linkedNoteIds = linkedNoteIds(h);
         for (ElementList<?> list : h.getLists()) {
             root.appendChild(writeList(list));
         }
 
         return document;
+    }
+
+    private Map<Note, String> linkedNoteIds(House h) {
+        Set<Note> reminders = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (ElementList<?> list : h.getLists()) {
+            for (Element e : list.getElements()) {
+                if (e instanceof Task task && task.getNote() != null) {
+                    reminders.add(task.getNote());
+                }
+            }
+        }
+
+        Map<Note, String> ids = new IdentityHashMap<>();
+        for (ElementList<?> list : h.getLists()) {
+            if (!(list instanceof NoteList<?>)) {
+                continue;
+            }
+            for (Element e : list.getElements()) {
+                if (e instanceof Note note && reminders.contains(note)) {
+                    ids.putIfAbsent(note, String.valueOf(ids.size() + 1));
+                }
+            }
+        }
+        return ids;
     }
 
     private org.w3c.dom.Element writeList(ElementList<?> l) {
@@ -78,13 +111,20 @@ public class HouseXmlWriter {
         setIfPresent(elXml, "desc", e.getDesc());
         elXml.setAttribute("creationDate", e.getCreationDate().toString());
 
+        if (e instanceof Note note && linkedNoteIds.containsKey(note)) {
+            elXml.setAttribute("id", linkedNoteIds.get(note));
+        }
+
         if (e instanceof Task task) {
             elXml.setAttribute("deadline", task.getDeadline().toString());
             elXml.setAttribute("isStarred", String.valueOf(task.isStarred()));
             elXml.setAttribute("isCompleted", String.valueOf(task.isCompleted()));
 
-            if (task.getNote() != null) {
-                elXml.appendChild(writeElement(task.getNote()));
+            Note note = task.getNote();
+            if (note != null && linkedNoteIds.containsKey(note)) {
+                elXml.setAttribute("note", linkedNoteIds.get(note));
+            } else if (note != null) {
+                elXml.appendChild(writeElement(note));
             }
         }
 

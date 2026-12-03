@@ -1,5 +1,12 @@
 package br.unicamp.ic.mc322.view;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import br.unicamp.ic.mc322.model.Element;
+import br.unicamp.ic.mc322.model.Task;
+import br.unicamp.ic.mc322.model.lists.ElementList;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
@@ -38,5 +45,16 @@ public abstract class Controller {
     protected static void setShown(Node node, boolean shown) {
         node.setVisible(shown);
         node.setManaged(shown);
+    }
+
+    protected void unlinkNotes(Collection<? extends Element> removed) {
+        List<Task> linked = new ArrayList<>();
+        for (ElementList<?> list : window.getHouse().getLists()) {
+            for (Element e : list.getElements()) {
+                if (e instanceof Task task && task.getNote() != null && removed.contains(task.getNote()))
+                    linked.add(task);
+            }
+        }
+        linked.forEach(Task::removeNote);
     }
 }

@@ -174,6 +174,7 @@ public class ListController extends Controller {
                 "Excluir", "Cancelar"))
             return;
 
+        unlinkNotes(list.getElements());
         window.getHouse().removeList(list);
         main.closeList();
     }
@@ -185,6 +186,7 @@ public class ListController extends Controller {
             "Limpar", "Cancelar")){
                 return; 
             }
+        unlinkNotes(list.getElements());
         list.clearList();
         refresh();
     }

@@ -9,25 +9,25 @@
         <element creationDate="2026-11-01T10:00" desc="Seu Jorge, (19) 99999-1234" title="Síndico" type="Note"/>
         <element creationDate="2026-11-03T14:20" desc="Atende sábado de manhã" title="Encanador" type="Note"/>
     </list>
+    <list desc="Notas ligadas às tarefas" title="Lembretes" type="NoteList">
+        <element creationDate="2026-11-15T08:31" desc="Está no e-mail da casa" id="1" title="Boleto" type="Note"/>
+        <element creationDate="2026-10-22T11:12" desc="Comprar vedante antes" id="2" title="Lembrete" type="Note"/>
+        <element creationDate="2026-11-20T19:06" desc="Pedir no caixa" id="3" title="Grátis" type="Note"/>
+        <element creationDate="2026-11-02T09:06" desc="Separar o reciclável" id="4" title="Atenção" type="Note"/>
+    </list>
     <list desc="Água &amp; luz &amp; aluguel" isCompleted="false" title="Contas" type="TodoList">
-        <element creationDate="2026-11-15T08:30" deadline="2026-11-30" desc="Vence dia 30" isCompleted="false" isStarred="true" title="Pagar luz" type="Task">
-            <element creationDate="2026-11-15T08:31" desc="Está no e-mail da casa" title="Boleto" type="Note"/>
-        </element>
+        <element creationDate="2026-11-15T08:30" deadline="2026-11-30" desc="Vence dia 30" isCompleted="false" isStarred="true" note="1" title="Pagar luz" type="Task"/>
         <element creationDate="2026-11-01T12:00" deadline="2026-11-05" isCompleted="true" isStarred="false" title="Pagar aluguel" type="Task"/>
         <element creationDate="2026-11-10T18:45" deadline="2026-11-20" desc="Dividir por 4" isCompleted="false" isStarred="false" title="Pagar internet" type="Task"/>
     </list>
     <list isCompleted="true" title="Manutenção" type="TodoList">
         <element creationDate="2026-10-20T16:00" deadline="2026-10-25" desc="Lâmpada da cozinha" isCompleted="true" isStarred="false" title="Trocar lâmpada" type="Task"/>
-        <element creationDate="2026-10-22T11:10" deadline="2026-11-02" isCompleted="true" isStarred="true" title="Consertar torneira" type="Task">
-            <element creationDate="2026-10-22T11:12" desc="Comprar vedante antes" title="Lembrete" type="Note"/>
-        </element>
+        <element creationDate="2026-10-22T11:10" deadline="2026-11-02" isCompleted="true" isStarred="true" note="2" title="Consertar torneira" type="Task"/>
     </list>
     <list desc="Compras do mês" isCompleted="false" title="Mercado" type="ShoppingList">
         <element cost="10.0" creationDate="2026-11-20T19:00" deadline="2026-11-28" desc="3 Corações se tiver" isCompleted="false" isStarred="true" quantity="3.0" title="Café" type="BuyingTask" unit="pacotes"/>
         <element cost="8.5" creationDate="2026-11-20T19:02" deadline="2026-11-28" isCompleted="true" isStarred="false" quantity="2.5" title="Maçã" type="BuyingTask" unit="kg"/>
-        <element cost="0.0" creationDate="2026-11-20T19:05" deadline="2026-11-28" isCompleted="false" isStarred="false" quantity="10.0" title="Sacolas" type="BuyingTask" unit="un">
-            <element creationDate="2026-11-20T19:06" desc="Pedir no caixa" title="Grátis" type="Note"/>
-        </element>
+        <element cost="0.0" creationDate="2026-11-20T19:05" deadline="2026-11-28" isCompleted="false" isStarred="false" note="3" quantity="10.0" title="Sacolas" type="BuyingTask" unit="un"/>
     </list>
     <list isCompleted="false" title="Farmácia" type="ShoppingList">
         <element cost="12.9" creationDate="2026-11-21T10:30" deadline="2026-11-27" isCompleted="false" isStarred="false" quantity="1.0" title="Protetor solar" type="BuyingTask" unit="frasco"/>
@@ -35,9 +35,7 @@
     </list>
     <list desc="Rodízio entre os moradores" isCompleted="false" title="Limpeza semanal" type="CleaningRoutineList">
         <element creationDate="2026-11-02T09:00" deadline="2026-11-29" desc="Vez do Heitor" isCompleted="false" isStarred="false" strategyType="WeeklyRecurringStrategy" title="Varrer a sala" type="RecurringTask"/>
-        <element creationDate="2026-11-02T09:05" deadline="2026-11-30" isCompleted="false" isStarred="true" strategyType="WeeklyRecurringStrategy" title="Tirar o lixo" type="RecurringTask">
-            <element creationDate="2026-11-02T09:06" desc="Separar o reciclável" title="Atenção" type="Note"/>
-        </element>
+        <element creationDate="2026-11-02T09:05" deadline="2026-11-30" isCompleted="false" isStarred="true" note="4" strategyType="WeeklyRecurringStrategy" title="Tirar o lixo" type="RecurringTask"/>
         <element creationDate="2026-11-02T09:10" deadline="2026-11-27" isCompleted="true" isStarred="false" strategyIntervalDays="3" strategyType="IntervalRecurringStrategy" title="Lavar a louça" type="RecurringTask"/>
     </list>
     <list isCompleted="false" title="Limpeza pesada" type="CleaningRoutineList">

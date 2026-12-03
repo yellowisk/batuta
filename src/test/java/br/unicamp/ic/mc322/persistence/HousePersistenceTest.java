@@ -33,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("Testes HousePersistence: Salvar e Carregar")
@@ -242,6 +243,61 @@ public class HousePersistenceTest {
                                     .getIntervalDays()),
                     () -> assertEquals("Toda semana", tasks.get(0).getDesc()),
                     () -> assertEquals(DEADLINE, tasks.get(2).getDeadline()));
+        }
+    }
+
+    @Nested
+    @DisplayName("Lembretes")
+    class ReminderTests {
+
+        private House house;
+        private Note receipt;
+
+        @BeforeEach
+        void setUp() {
+            house = TestHouses.empty();
+            receipt = new Note("Comprovante", "Na pasta azul");
+
+            TodoList<Task> todo = new TodoList<>("Contas", null);
+            Task bill = new Task("Pagar luz", DEADLINE);
+            bill.addNote(receipt);
+            todo.addElement(bill);
+
+            ShoppingList shopping = new ShoppingList("Mercado", null);
+            BuyingTask coffee = new BuyingTask("Café", null, DEADLINE, 10.0f, 1.0f, "un");
+            coffee.addNote(receipt);
+            shopping.addElement(coffee);
+
+            NoteList<Note> notes = new NoteList<>("Avisos", null);
+            notes.addElement(new Note("Senha Wi-Fi", "batuta123"));
+            notes.addElement(receipt);
+
+            house.addList(todo);
+            house.addList(shopping);
+            house.addList(notes);
+        }
+
+        @Test
+        @DisplayName("Lembrete de uma lista de notas deve voltar como a mesma nota da lista, não uma cópia")
+        void shouldKeepLinkedNoteAsSameObject() {
+            List<ElementList<?>> lists = saveAndLoad(house).getLists();
+            Task bill = (Task) lists.get(0).getElements().get(0);
+            BuyingTask coffee = ((ShoppingList) lists.get(1)).getElements().get(0);
+            Element note = lists.get(2).getElements().get(1);
+
+            assertEquals("Comprovante", note.getTitle());
+            assertSame(note, bill.getNote());
+            assertSame(note, coffee.getNote());
+        }
+
+        @Test
+        @DisplayName("Nota ligada a várias tarefas deve ser salva uma vez só, com as tarefas apontando para ela")
+        void shouldSaveLinkedNoteOnce() throws Exception {
+            persistence.save(house);
+            String xml = Files.readString(file);
+
+            assertEquals(1, xml.split("Comprovante", -1).length - 1, xml);
+            assertEquals(2, xml.split("note=\"1\"", -1).length - 1, xml);
         }
     }
 }

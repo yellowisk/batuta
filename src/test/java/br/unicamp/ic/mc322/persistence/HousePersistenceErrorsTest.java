@@ -198,6 +198,30 @@ public class HousePersistenceErrorsTest {
             writeHouse(openList + openTask + otherTask + close);
             assertLoadFails();
         }
+
+        @Test
+        @DisplayName("Lembrete apontando para nota inexistente, id repetido ou lembrete duplo deve lançar SaveReadException")
+        void shouldRejectBrokenNoteLink() throws Exception {
+            String notes = "<list type=\"NoteList\" title=\"N\">"
+                    + "<element type=\"Note\" title=\"a\" id=\"1\" creationDate=\"2026-11-19T08:30\"/>";
+            String linkedTask = "<list type=\"TodoList\" title=\"T\" isCompleted=\"false\">"
+                    + "<element type=\"Task\" title=\"t\" note=\"1\" " + TASK_ATTRS + "/></list>";
+
+            // Nenhuma nota com o id 1
+            writeHouse(linkedTask);
+            assertTrue(assertLoadFails().getMessage().contains("não existe"));
+
+            // Duas notas com o id 1
+            writeHouse(notes + "<element type=\"Note\" title=\"b\" id=\"1\" creationDate=\"2026-11-19T08:30\"/>"
+                    + "</list>" + linkedTask);
+            assertTrue(assertLoadFails().getMessage().contains("mesmo id"));
+
+            // Tarefa com referência e nota dentro ao mesmo tempo
+            writeHouse(notes + "</list><list type=\"TodoList\" title=\"T\" isCompleted=\"false\">"
+                    + "<element type=\"Task\" title=\"t\" note=\"1\" " + TASK_ATTRS + ">"
+                    + "<element type=\"Note\" title=\"n\" creationDate=\"2026-11-19T08:30\"/></element></list>");
+            assertTrue(assertLoadFails().getMessage().contains("mais de um lembrete"));
+        }
     }
 
     @Nested
