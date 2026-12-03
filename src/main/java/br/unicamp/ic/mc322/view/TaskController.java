@@ -1,11 +1,12 @@
 package br.unicamp.ic.mc322.view;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import javafx.util.StringConverter;
 
 import br.unicamp.ic.mc322.model.BuyingTask;
 import br.unicamp.ic.mc322.model.Element;
@@ -32,12 +33,15 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 import javafx.util.converter.LocalDateStringConverter;
 
 public class TaskController extends Controller {
+    private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
+    private static final DecimalFormat QUANTITY_FORMAT = new DecimalFormat("0.###", DecimalFormatSymbols.getInstance(PT_BR));
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter WEEKDAY_FORMAT =
-            DateTimeFormatter.ofPattern("EEE dd/MM/yyyy", Locale.forLanguageTag("pt-BR"));
+            DateTimeFormatter.ofPattern("EEE dd/MM/yyyy", PT_BR);
     private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm");
     private static final String WEEKLY = "Semanal";
     private static final String MONTHLY = "Mensal";
@@ -45,7 +49,7 @@ public class TaskController extends Controller {
     private static final int NEXT_OCCURRENCES = 5;
 
     @FXML
-    private VBox boxAssociatedNote;
+    private HBox boxAssociatedNote;
 
     @FXML
     private HBox boxCreationDate;
@@ -81,9 +85,6 @@ public class TaskController extends Controller {
     private Button btnSelectNote;
 
     @FXML
-    private Button btnRemoveNote;
-
-    @FXML
     private ComboBox<String> cbRecurrence;
 
     @FXML
@@ -117,7 +118,7 @@ public class TaskController extends Controller {
     private TextField txtTaskTitle;
 
     @FXML
-    private HBox boxBuying;
+    private VBox boxBuying;
 
     @FXML
     private TextField txtCost;
@@ -207,8 +208,8 @@ public class TaskController extends Controller {
             if (element instanceof RecurringTask task)
                 showStrategy(task.getCurrRecurringStrategy());
             if (element instanceof BuyingTask buying) {
-                txtCost.setText(String.format(Locale.forLanguageTag("pt-BR"), "%.2f", buying.getCost()));
-                txtQuantity.setText(String.valueOf(buying.getQuantity()));
+                txtCost.setText(String.format(PT_BR, "%.2f", buying.getCost()));
+                txtQuantity.setText(QUANTITY_FORMAT.format(buying.getQuantity()));
                 txtUnit.setText(buying.getUnit());
             }
         }
@@ -233,6 +234,8 @@ public class TaskController extends Controller {
                 "Excluir", "Cancelar"))
             return;
 
+        if (element instanceof Note note)
+            unlinkNotes(List.of(note));
         list.removeElement(list.getSortedElements().indexOf(element));
         owner.refresh();
         owner.closeTask();
@@ -376,7 +379,7 @@ public class TaskController extends Controller {
                 lblTotalCost.setText("R$ --");
                 return;
             }
-            lblTotalCost.setText(String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f", cost * quantity));
+            lblTotalCost.setText(String.format(PT_BR, "R$ %.2f", cost * quantity));
         } catch (IllegalArgumentException e) {
             lblTotalCost.setText("R$ --");
         }
@@ -449,6 +452,7 @@ public class TaskController extends Controller {
     private void updateAssociatedNote() {
         boolean hasNote = (selectedNote != null);
         setShown(boxAssociatedNote, hasNote);
+        btnSelectNote.setText(hasNote ? "Trocar" : "Selecionar");
         if (hasNote) {
             lblNoteTitle.setText(selectedNote.getTitle());
             String desc = selectedNote.getDesc();
@@ -458,7 +462,4 @@ public class TaskController extends Controller {
                 lblNoteDesc.setText(desc);
         }
     }
-
-    
-
 }

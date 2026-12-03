@@ -96,24 +96,25 @@
                 </HBox>
             </children>
         </VBox>
-      <VBox fx:id="boxReminder" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+      <VBox fx:id="boxReminder" spacing="5.0">
          <children>
-            <HBox prefHeight="41.0" prefWidth="328.0">
+            <HBox alignment="CENTER_LEFT">
                <children>
-                  <Label prefHeight="20.0" prefWidth="129.0" styleClass="font-body-bold" text="Nota associada:" />
-                  <Region prefHeight="98.0" prefWidth="108.0" HBox.hgrow="ALWAYS" />
+                  <Label styleClass="font-body-bold" text="Nota associada:" />
+                  <Region HBox.hgrow="ALWAYS" />
                   <Button fx:id="btnSelectNote" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onBtnSelectNoteClick" prefHeight="34.0" prefWidth="108.0" styleClass="btn-muted" text="Selecionar" />
                </children>
             </HBox>
-            <HBox prefHeight="107.0" prefWidth="328.0">
+            <HBox fx:id="boxAssociatedNote" managed="false" visible="false">
                <children>
-                  <Region prefHeight="100.0" prefWidth="35.0" />
-                  <VBox fx:id="boxAssociatedNote" prefHeight="200.0" prefWidth="100.0" styleClass="card-flat" visible="false" HBox.hgrow="ALWAYS">
+                  <Region minWidth="35.0" prefWidth="35.0" />
+                  <VBox prefWidth="100.0" styleClass="card-flat" HBox.hgrow="ALWAYS">
                      <children>
-                        <Label fx:id="lblNoteTitle" alignment="TOP_LEFT" text="Título da nota" />
-                        <Label fx:id="lblNoteDesc" text="Descrição da nota..." />
+                        <Label fx:id="lblNoteTitle" text="Título da nota" wrapText="true" />
+                        <Label fx:id="lblNoteDesc" text="Descrição da nota..." wrapText="true" />
                      </children>
                   </VBox>
+                  <Button fx:id="btnRemoveNote" minWidth="32.0" mnemonicParsing="false" onAction="#onBtnRemoveNoteClick" prefHeight="22.0" prefWidth="32.0" styleClass="btn-icon" text="x" />
                </children>
             </HBox>
          </children>
